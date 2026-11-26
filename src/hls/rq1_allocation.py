@@ -195,6 +195,7 @@ def simulate(
     coordination_edge_cost: float = 0.0,
     b3_config: B3Config = B3Config(),
     service_by_analyst_class: Mapping[str, Mapping[ClassId, float]] | None = None,
+    realized_scale_by_alert: Mapping[str, float] | None = None,
     hlsa_config: HLSAConfig = HLSAConfig(),
     hlsb_config: HLSBConfig | None = None,
     diagnostic_trace: list[dict] | None = None,
@@ -225,10 +226,17 @@ def simulate(
     analyst_rows = tuple(analysts)
     services = dict(service_by_class)
     individual_services = {key: dict(value) for key, value in (service_by_analyst_class or {}).items()}
+    realized_scales = dict(realized_scale_by_alert or {})
+    if (set(realized_scales) - {a.alert_id for a in alert_rows} or
+            any(not isfinite(v) or v <= 0 for v in realized_scales.values())):
+        raise ValueError("realized service scales must be positive, finite, and refer to known alerts")
     _validate(alert_rows, analyst_rows, services, individual_services)
 
     def service_time(analyst: Analyst, alert: Alert) -> float:
         return individual_services.get(analyst.analyst_id, {}).get(alert.task_class, services[alert.task_class])
+
+    def effective_service_time(analyst: Analyst, alert: Alert) -> float:
+        return service_time(analyst, alert) * realized_scales.get(alert.alert_id, 1.0)
 
     ordered_analysts = tuple(sorted(analyst_rows, key=lambda a: a.analyst_id))
     admitted = tuple(sorted(
@@ -296,7 +304,7 @@ def simulate(
             analyst, alert, start = dispatching.pop(aid)
             assignment = Assignment(
                 alert.alert_id, analyst.analyst_id, start,
-                start + service_time(analyst, alert), analyst.competence[alert.task_class],
+                start + effective_service_time(analyst, alert), analyst.competence[alert.task_class],
             )
             running[analyst.analyst_id] = assignment
             assignments.append(assignment)
@@ -428,7 +436,7 @@ def simulate(
                 else:
                     assignment = Assignment(
                         alert.alert_id, analyst.analyst_id, now,
-                        now + service_time(analyst, alert), analyst.competence[alert.task_class],
+                        now + effective_service_time(analyst, alert), analyst.competence[alert.task_class],
                     )
                     running[analyst.analyst_id] = assignment
                     assignments.append(assignment)
@@ -473,6 +481,7 @@ class AllocationSession:
                  drain_period: float = 0.0, random_seed: int = 0,
                  coordination_latency: float = 0.0, b3_config: B3Config = B3Config(),
                  service_by_analyst_class: Mapping[str, Mapping[ClassId, float]] | None = None,
+                 realized_scale_by_alert: Mapping[str, float] | None = None,
                  roster_schedule: Sequence[tuple[float, Sequence[str]]] = (),
                  coordination_edge_cost: float = 0.0, coordination_screen_cost: float = 0.0,
                  diagnostic_d1: bool = False):
@@ -505,8 +514,11 @@ class AllocationSession:
         self._roster_schedule = {t: set(ids) for t, ids in schedule}
         self.services = dict(service_by_class)
         self.individual_services = {key: dict(value) for key, value in (service_by_analyst_class or {}).items()}
+        self.realized_scales = dict(realized_scale_by_alert or {})
         self._validate_alert_set(alerts)
         _validate(alerts, self.analysts, self.services, self.individual_services)
+        if any(not isfinite(v) or v <= 0 for v in self.realized_scales.values()):
+            raise ValueError("realized service scales must be positive and finite")
         self.alerts: dict[str, Alert] = {}
         self.pending: dict[str, Alert] = {}
         self.running: dict[str, Assignment] = {}
@@ -588,7 +600,7 @@ class AllocationSession:
         ready = [aid for aid, plan in self.dispatching.items() if plan[2] == time]
         for aid in ready:
             analyst, alert, start = self.dispatching.pop(aid)
-            completion = start + self._service_time(analyst, alert)
+            completion = start + self._effective_service_time(analyst, alert)
             assignment = Assignment(alert.alert_id, aid, start, completion, analyst.competence[alert.task_class])
             self.running[aid] = assignment
             self.assignments.append(assignment)
@@ -607,6 +619,9 @@ class AllocationSession:
         if not isfinite(value) or value <= 0:
             raise ValueError("analyst-specific service duration must be finite and positive")
         return value
+
+    def _effective_service_time(self, analyst: Analyst, alert: Alert) -> float:
+        return self._service_time(analyst, alert) * self.realized_scales.get(alert.alert_id, 1.0)
 
     def can_dispatch(self) -> bool:
         if self._finalized or self.now >= self.drain_end or not self.pending:
@@ -715,7 +730,7 @@ class AllocationSession:
                 self.coordination_person_time += latency
                 self.dispatching[analyst.analyst_id] = (analyst, alert, self.now + latency)
             else:
-                completion = self.now + self._service_time(analyst, alert)
+                completion = self.now + self._effective_service_time(analyst, alert)
                 assignment = Assignment(alert.alert_id, analyst.analyst_id, self.now, completion,
                                         analyst.competence[alert.task_class])
                 self.running[analyst.analyst_id] = assignment
@@ -767,7 +782,7 @@ class AllocationSession:
             if latency:
                 self.dispatching[analyst.analyst_id] = (analyst, alert, self.now + latency)
             else:
-                completion = self.now + self._service_time(analyst, alert)
+                completion = self.now + self._effective_service_time(analyst, alert)
                 assignment = Assignment(alert.alert_id, analyst.analyst_id, self.now, completion,
                                         analyst.competence[alert.task_class])
                 self.running[analyst.analyst_id] = assignment

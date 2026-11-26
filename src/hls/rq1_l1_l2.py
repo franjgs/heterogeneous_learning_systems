@@ -73,6 +73,7 @@ def simulate_l1_l2(
     random_seed: int = 0,
     l1_service_by_analyst_class: Mapping[str, Mapping[object, float]] | None = None,
     l2_service_by_analyst_class: Mapping[str, Mapping[object, float]] | None = None,
+    realized_scale_by_alert: Mapping[str, float] | None = None,
     hlsa_config: HLSAConfig = HLSAConfig(),
     hlsb_l1_config: HLSBConfig | None = None,
     hlsb_l2_config: HLSBConfig | None = None,
@@ -116,6 +117,7 @@ def simulate_l1_l2(
         coordination_edge_cost=coordination_edge_cost,
         b3_config=b3_config, random_seed=random_seed,
         service_by_analyst_class=l1_service_by_analyst_class,
+        realized_scale_by_alert=realized_scale_by_alert,
         hlsa_config=hlsa_config,
         hlsb_config=hlsb_l1_config,
         diagnostic_trace=l1_diagnostic_trace,
@@ -137,6 +139,9 @@ def simulate_l1_l2(
         coordination_edge_cost=coordination_edge_cost,
         b3_config=b3_config, random_seed=random_seed,
         service_by_analyst_class=l2_service_by_analyst_class,
+        realized_scale_by_alert={alert.alert_id: realized_scale_by_alert[alert.alert_id]
+                                 for alert in forwarded if realized_scale_by_alert is not None
+                                 and alert.alert_id in realized_scale_by_alert},
         hlsa_config=hlsa_config,
         hlsb_config=hlsb_l2_config,
         diagnostic_trace=l2_diagnostic_trace,

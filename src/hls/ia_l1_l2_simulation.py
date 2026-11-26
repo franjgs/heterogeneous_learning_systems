@@ -47,6 +47,7 @@ class ScenarioConfig:
     ai_sensitivity_by_severity: tuple[float, float, float] | None = None
     ai_false_positive_by_severity: tuple[float, float, float] | None = None
     difficulty_beta: tuple[float, float] = (2.0, 2.0)
+    difficulty_service_beta: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -152,6 +153,7 @@ def run_episode(
         b3_config=b3_config, random_seed=seed,
         l1_service_by_analyst_class=_restrict_service_map(l1_service_by_analyst_class, l1_roster),
         l2_service_by_analyst_class=_restrict_service_map(l2_service_by_analyst_class, l2_roster),
+        realized_scale_by_alert=_difficulty_service_scales(alerts, config.difficulty_service_beta),
     )
     tp = sum(a.true_escalation_need and bool(a.routed.soctra_recommendation) for a in alerts)
     fn = sum(a.true_escalation_need and not a.routed.soctra_recommendation for a in alerts)
@@ -253,6 +255,7 @@ class B4EpisodeEnv:
             diagnostic_d1=self.kwargs.get("diagnostic_d1", False),
             b3_config=self.kwargs.get("b3_config", B3Config()),
             service_by_analyst_class=_restrict_service_map(self.kwargs.get("l1_service_by_analyst_class"), l1_roster),
+            realized_scale_by_alert=_difficulty_service_scales(self._admitted, self.config.difficulty_service_beta),
             roster_schedule=self.kwargs.get("l1_roster_schedule", ()),
         )
         self._l2 = AllocationSession(
@@ -265,6 +268,7 @@ class B4EpisodeEnv:
             diagnostic_d1=self.kwargs.get("diagnostic_d1", False),
             b3_config=self.kwargs.get("b3_config", B3Config()),
             service_by_analyst_class=_restrict_service_map(self.kwargs.get("l2_service_by_analyst_class"), l2_roster),
+            realized_scale_by_alert=_difficulty_service_scales(self._admitted, self.config.difficulty_service_beta),
             roster_schedule=self.kwargs.get("l2_roster_schedule", ()),
         )
         self._advance_until_decision()
@@ -611,6 +615,10 @@ def _validate_config(config: ScenarioConfig) -> None:
         raise ValueError("arrival_rate_after must be positive")
     if len(config.difficulty_beta) != 2 or any(x <= 0 for x in config.difficulty_beta):
         raise ValueError("difficulty beta shape parameters must be positive")
+    if not 0 <= config.difficulty_service_beta < 2:
+        raise ValueError("difficulty_service_beta must satisfy 0 <= beta < 2")
+    if config.difficulty_service_beta > 0 and config.difficulty_beta != (2.0, 2.0):
+        raise ValueError("nonzero difficulty_service_beta requires difficulty_beta=(2, 2)")
 
 
 def _available_roster(roster: Sequence[Analyst], fraction: float, seed: int) -> tuple[Analyst, ...]:
@@ -627,3 +635,11 @@ def _restrict_service_map(service_map, roster):
         return None
     available = {agent.analyst_id for agent in roster}
     return {agent_id: values for agent_id, values in service_map.items() if agent_id in available}
+
+
+def _difficulty_service_scales(alerts, beta: float) -> dict[str, float] | None:
+    """Return environment-only realized service multipliers; consume no RNG."""
+    if beta == 0:
+        return None
+    return {row.routed.alert.alert_id: 1.0 + beta * (row.difficulty - 0.5)
+            for row in alerts}

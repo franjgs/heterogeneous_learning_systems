@@ -1,5 +1,6 @@
 from hls.rq1_allocation import Alert, Analyst, AllocationSession, simulate
 from hls.ia_l1_l2_simulation import B4EpisodeEnv, ScenarioConfig, generate_alerts, run_episode
+from math import isclose
 
 
 def _pools():
@@ -124,6 +125,91 @@ def test_service_speed_can_vary_independently_of_competence():
     )
     completion = {row.analyst_id: row.completion for row in result.assignments}
     assert completion == {"a-slow": 5.0, "b-fast": 0.1}
+
+
+def test_difficulty_service_factor_changes_execution_but_not_dispatch_information():
+    analyst = Analyst("a", frozenset({"x"}), {"x": 0.8})
+    alerts = (Alert("low", 0.0, "x", 2.0), Alert("high", 0.0, "x", 3.0))
+    baseline = simulate(alerts, (analyst,), {"x": 1.0}, policy="D1",
+                        admission_horizon=1.0, drain_period=3.0, random_seed=17)
+    realized = simulate(alerts, (analyst,), {"x": 1.0}, policy="D1",
+                        admission_horizon=1.0, drain_period=3.0, random_seed=17,
+                        realized_scale_by_alert={"low": 0.5, "high": 1.5})
+    assert [x.alert_id for x in realized.assignments] == [x.alert_id for x in baseline.assignments]
+    assert realized.assignments[0].start == baseline.assignments[0].start == 0.0
+    assert realized.assignments[1].start == 0.5  # later dispatch sees actual availability
+    baseline_completion = {x.alert_id: x.completion for x in baseline.assignments}
+    realized_completion = {x.alert_id: x.completion for x in realized.assignments}
+    assert isclose(realized_completion["low"], baseline_completion["low"] * 0.5)
+    assert isclose(realized_completion["high"], 2.0)
+
+    team = (Analyst("a-fast", frozenset({"x"}), {"x": 0.8}),
+            Analyst("b-slow", frozenset({"x"}), {"x": 0.8}))
+    single = (Alert("only", 0.0, "x", 3.0),)
+    plain = simulate(single, team, {"x": 1.0}, policy="D1", admission_horizon=1.0,
+                     service_by_analyst_class={"a-fast": {"x": 0.5}, "b-slow": {"x": 1.0}},
+                     random_seed=5)
+    perturbed = simulate(single, team, {"x": 1.0}, policy="D1", admission_horizon=1.0,
+                         service_by_analyst_class={"a-fast": {"x": 0.5}, "b-slow": {"x": 1.0}},
+                         realized_scale_by_alert={"only": 1.8}, random_seed=5)
+    assert plain.assignments[0].analyst_id == perturbed.assignments[0].analyst_id
+    assert isclose(perturbed.assignments[0].completion,
+                   plain.assignments[0].completion * 1.8)
+
+
+def test_difficulty_factor_is_shared_across_l1_l2_and_deadline_is_original():
+    from hls.rq1_l1_l2 import RoutedAlert, simulate_l1_l2
+
+    l1 = (Analyst("l1", frozenset({"x"}), {"x": 0.8}),)
+    l2 = (Analyst("l2", frozenset({"x"}), {"x": 0.9}),)
+    alert = Alert("escalated", 0.0, "x", 0.25)
+    result = simulate_l1_l2(
+        (RoutedAlert(alert, True, True),), l1, l2, {"x": 0.1}, {"x": 0.1},
+        policy="D1", admission_horizon=1.0, drain_period=0.5,
+        coordination_latency=0.0, realized_scale_by_alert={"escalated": 1.5},
+    )
+    first = result.l1_simulation.assignments[0]
+    second = result.l2_simulation.assignments[0]
+    assert isclose(first.completion, 0.15)
+    assert second.start == first.completion
+    assert isclose(second.completion, 0.30)
+    assert result.escalation_records[0].entered_l2
+    assert result.after_drain.completed_late == 1
+
+
+def test_incremental_engine_uses_realized_scale_only_for_completion():
+    analyst = Analyst("session-analyst", frozenset({"x"}), {"x": 0.8})
+    alert = Alert("session-alert", 0.0, "x", 4.0)
+    session = AllocationSession(
+        (alert,), (analyst,), {"x": 1.0}, admission_horizon=1.0,
+        drain_period=2.0, realized_scale_by_alert={"session-alert": 1.25},
+    )
+    session.advance_to(0.0)
+    assert session.dispatch("D1") == ("session-alert",)
+    assert session.assignments[0].completion == 1.25
+
+
+def test_beta_zero_preserves_generated_trace_and_episode_exactly():
+    l1, l2, service = _pools()
+    zero = ScenarioConfig(horizon=0.25, arrival_rate=75, difficulty_service_beta=0.0)
+    default = ScenarioConfig(horizon=0.25, arrival_rate=75)
+    assert generate_alerts(zero, 481) == generate_alerts(default, 481)
+    a = run_episode(default, 481, policy="D1", l1_analysts=l1, l2_analysts=l2,
+                    l1_service_by_class=service, l2_service_by_class=service, drain_period=0.2)
+    b = run_episode(zero, 481, policy="D1", l1_analysts=l1, l2_analysts=l2,
+                    l1_service_by_class=service, l2_service_by_class=service, drain_period=0.2)
+    assert a == b
+
+
+def test_difficulty_service_beta_validation():
+    from hls.ia_l1_l2_simulation import _validate_config
+    import pytest
+
+    for beta in (-0.01, 2.0):
+        with pytest.raises(ValueError, match="difficulty_service_beta"):
+            _validate_config(ScenarioConfig(difficulty_service_beta=beta))
+    with pytest.raises(ValueError, match=r"difficulty_beta=\(2, 2\)"):
+        _validate_config(ScenarioConfig(difficulty_beta=(2.0, 3.0), difficulty_service_beta=0.5))
 
 
 def test_resumable_session_matches_existing_fixed_policy_engine():
