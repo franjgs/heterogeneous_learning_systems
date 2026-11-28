@@ -274,6 +274,12 @@ def analyze(result, config):
                     for metric in ("R_over_N_shared", "sla_fraction_on_time", "sla_fraction_late",
                                    "sla_fraction_pending", "mean_quality_among_completed",
                                    "mean_quality_on_time", "arrivals")}
+                for source_key, prefix in (("wait_h", "wait"),
+                                           ("resolution_h_completed", "resolution"),
+                                           ("service_h_completed", "service")):
+                    for quantile in ("mean", "p90", "p99"):
+                        cohort_policy[policy][f"{prefix}_{quantile}_h"] = _describe([
+                            x.get(source_key, {}).get(quantile) for x in cohort_rows])
                 phase_policy[policy] = {
                     metric: _describe([x.get(metric) for x in operating_rows])
                     for metric in ("queue_max_length", "specialized_queue_max_length", "queue_active_hours",
@@ -445,5 +451,35 @@ def _write_runtime_config(config, directory):
     return path
 
 
+def reanalyze_saved_results():
+    """Rebuild the analysis and hashes from the saved episodes, without simulating."""
+    with gzip.open(OUTPUT_PATH, "rt", encoding="utf-8") as stream:
+        result = json.load(stream)
+    config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    result["analysis"] = analyze(result, config)
+    current_runner_hash = _sha256(Path(__file__))
+    result["reproducibility"]["confirmatory_runner_sha256"] = current_runner_hash
+    with OUTPUT_PATH.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=6) as stream:
+            stream.write(json.dumps(result, ensure_ascii=False, separators=(",", ":"),
+                                    sort_keys=True, allow_nan=False).encode("utf-8"))
+    ANALYSIS_PATH.write_text(json.dumps(result["analysis"], indent=2, sort_keys=True) + "\n",
+                             encoding="utf-8")
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    manifest["primary_decision"] = result["analysis"]["primary_decision"]
+    manifest["runner_sha256"] = current_runner_hash
+    manifest["analysis_sha256"] = _sha256(ANALYSIS_PATH)
+    manifest["result_sha256"] = _sha256(OUTPUT_PATH)
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n",
+                             encoding="utf-8")
+    return manifest
+
+
 if __name__ == "__main__":
-    run()
+    if sys.argv[1:] == ["--analyze-existing"]:
+        report = reanalyze_saved_results()
+        print(json.dumps({"analysis": str(ANALYSIS_PATH),
+                          "manifest": str(MANIFEST_PATH),
+                          "result_sha256": report["result_sha256"]}, indent=2))
+    else:
+        run()

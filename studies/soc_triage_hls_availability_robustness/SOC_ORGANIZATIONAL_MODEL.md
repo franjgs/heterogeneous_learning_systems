@@ -1873,3 +1873,201 @@ perfiles candidatos, no prueban generalización. El perfil confirmatorio
 posterior debe fijarse antes de nuevas semillas independientes; candidatos
 prioritarios son pulsos 4×/48 h y 4,5×/24 h con recuperación, incluyendo los
 tres puntos de triaje para probar el efecto de FPR/sensibilidad.
+
+## 25. Validación confirmatoria independiente de HLS-B/WAPS
+
+### 25.1 Protocolo, muestra y métrica
+
+El protocolo se publicó antes de la ejecución confirmatoria y quedó congelado
+en el commit `69fb362`. Protocolo:
+`protocols/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1_PROTOCOL.md`;
+configuración inmutable:
+`config/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1.json` (SHA-256
+`82360f54bf51b28c2ef6409ff263e8bfe2cce0aa44c9e0a40c3e172f10ddd999`). El
+diseño usa únicamente `pulse_4_5x_24h` y `pulse_4x_48h`, tres clasificadores,
+D1/P1/HLS-B y las semillas `202612010001`–`202612010100`: 100 bloques
+independientes, **1.800 episodios**. Una auditoría exacta de los cinco
+artefactos de resultados SOCTRA-HLS previos no encontró colisiones de semillas.
+La traza ambiental se emparejó por semilla entre políticas.
+
+La respuesta primaria es `R_over_N_shared`, con la misma calidad proxy y el
+mismo denominador de la exploración: calidad esperada (`competence ×
+(1 − 0,35q)`) acumulada solo por resoluciones terminadas dentro del SLA y de
+336 h, dividida por todas las alertas admitidas durante 168 h; tardías y
+pendientes aportan cero. No es `S_plus` ni exactitud humana. El contraste
+principal preespecificado es el IUT unilateral, alpha 0,05, para HLS-B>D1 y
+HLS-B>P1 en `pulse_4_5x_24h` + LightGBM A+C. Los cinco pares restantes son
+secundarios; sus cinco p conjuntos (`max` de los dos p componentales) se
+ajustaron con Holm. Se calcularon IC t bilaterales y 10.000 bootstrap
+percentiles por bloques de semilla con emparejamiento preservado.
+
+### 25.2 Resultado principal y tabla completa
+
+El IUT **confirma la hipótesis primaria**. Para LightGBM A+C en
+`pulse_4_5x_24h`, HLS-B−D1 es **+0,03094** (IC95 % [+0,02910; +0,03277],
+p unilateral `4,36×10⁻⁵⁶`, bootstrap95 % [+0,02913; +0,03280]), efecto relativo
+**+5,29 %** de la media D1. HLS-B−P1 es **+0,02677** (IC95 % [+0,02602;
++0,02751], p `4,86×10⁻⁸⁷`, bootstrap95 % [+0,02606; +0,02751]), relativo
+**+4,55 %** de la media P1. El p IUT es `4,36×10⁻⁵⁶` (máximo de los dos p
+componentales); ambas diferencias medias son positivas.
+
+Medias sobre las 100 semillas; SLA es la fracción resuelta dentro del deadline
+absoluto y del horizonte:
+
+| Perfil | Clasificador | R/N D1 | R/N P1 | R/N HLS-B | SLA D1 | SLA P1 | SLA HLS-B |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4,5×/24 h | LightGBM A+C | 0,5844 | 0,5886 | **0,6153** | 84,67 % | **90,23 %** | 90,07 % |
+| 4,5×/24 h | LSEnsemble A+C | 0,5848 | 0,5902 | **0,6161** | 84,65 % | **90,25 %** | 90,06 % |
+| 4,5×/24 h | Bayesian MLP A+C | 0,5841 | 0,5873 | **0,6145** | 84,70 % | **90,26 %** | 90,05 % |
+| 4×/48 h | LightGBM A+C | 0,5161 | 0,5225 | **0,5421** | 74,29 % | **79,20 %** | 78,93 % |
+| 4×/48 h | LSEnsemble A+C | 0,5172 | 0,5231 | **0,5417** | 74,43 % | **79,14 %** | 78,83 % |
+| 4×/48 h | Bayesian MLP A+C | 0,5171 | 0,5214 | **0,5420** | 74,47 % | **79,16 %** | 78,97 % |
+
+Los pendientes al corte fueron cero en los 1.800 episodios; el porcentaje no
+puntual corresponde a tardanzas. HLS-B maximiza el indicador colectivo
+preespecificado, pero **no supera a P1 en SLA bruto**: P1 conserva una ventaja
+de alrededor de 0,15–0,28 puntos porcentuales. La conclusión se refiere al
+indicador conjunto de calidad proxy y puntualidad, no a una mejora universal
+en cada métrica.
+
+### 25.3 Contrastes emparejados y robustez secundaria
+
+Cada IC es t bilateral del 95 % sobre diferencias por semilla. La tabla incluye
+el efecto relativo al comparador, el p unilateral componental y el p conjunto
+Holm ajustado de cada contraste secundario.
+
+| Perfil / clasificador | HLS-B−D1; IC95 %; relativo | p unilateral | HLS-B−P1; IC95 %; relativo | p unilateral | p conjunto Holm |
+|---|---|---:|---|---:|---:|
+| 4,5×/24 h, LightGBM | +0,03094 [+0,02910; +0,03277]; +5,29 % | 4,36e−56 | +0,02677 [+0,02602; +0,02751]; +4,55 % | 4,86e−87 | Primario: 4,36e−56 |
+| 4,5×/24 h, LSEnsemble | +0,03125 [+0,02947; +0,03303]; +5,34 % | 9,73e−58 | +0,02593 [+0,02529; +0,02658]; +4,39 % | 7,65e−92 | 4,87e−57 |
+| 4,5×/24 h, Bayesian MLP | +0,03038 [+0,02854; +0,03222]; +5,20 % | 3,44e−55 | +0,02719 [+0,02651; +0,02786]; +4,63 % | 4,54e−92 | 1,38e−54 |
+| 4×/48 h, LightGBM | +0,02604 [+0,02442; +0,02767]; +5,05 % | 4,29e−54 | +0,01963 [+0,01765; +0,02161]; +3,76 % | 2,93e−36 | 5,86e−36 |
+| 4×/48 h, LSEnsemble | +0,02451 [+0,02268; +0,02635]; +4,74 % | 4,85e−47 | +0,01862 [+0,01670; +0,02054]; +3,56 % | 1,75e−35 | 1,75e−35 |
+| 4×/48 h, Bayesian MLP | +0,02493 [+0,02321; +0,02664]; +4,82 % | 3,35e−50 | +0,02065 [+0,01874; +0,02256]; +3,96 % | 2,46e−39 | 7,39e−39 |
+
+Los cinco contrastes secundarios conjuntos sobreviven Holm con FWER 0,05. En
+los 12 contrastes HLS-B−D1/HLS-B−P1, los IC bootstrap percentiles del 95 %
+también excluyen cero y concuerdan con los intervalos t. La consistencia entre
+ambos perfiles y los tres puntos de operación aporta evidencia independiente
+de las cinco semillas exploratorias.
+
+### 25.4 Fases y mecanismo de complementariedad
+
+Valores LightGBM, promedio de semillas. Las cohortes se agrupan por hora de
+llegada; utilización, cola y trabajo corresponden a la fase de reloj.
+
+| Perfil / cohorte | R/N D1 / P1 / HLS-B | SLA puntual D1 / P1 / HLS-B | Diferencias de cohorte | Diagnóstico HLS-B |
+|---|---|---|---|---|
+| 4,5×/24 h, base | 0,6799 / 0,6307 / 0,6799 | 100 / 100 / 100 % | H−D 0,0000; P−D −0,0492 | D1; cola máx. 1; utilización junior/senior 29,6/29,6 % |
+| 4,5×/24 h, pulso | 0,4694 / 0,5419 / 0,5438 | 66,4 / 79,5 / 79,3 % | H−D +0,0744; H−P +0,0019 | cola máx. 243; utilización 99,6/99,6 % |
+| 4,5×/24 h, recuperación | 0,6683 / 0,6221 / 0,6663 | 98,0 / 97,9 / 97,7 % | H−D −0,0020; H−P +0,0442 | cola vacía al final; 15,5 h con cola; utilización 36,8/36,8 % |
+| 4×/48 h, base | 0,6799 / 0,6307 / 0,6799 | 100 / 100 / 100 % | H−D 0,0000; P−D −0,0492 | D1; cola máx. 1; utilización junior/senior 29,6/29,6 % |
+| 4×/48 h, pulso | 0,4252 / 0,4659 / 0,4688 | 60,1 / 68,3 / 67,8 % | H−D +0,0437; H−P +0,0030 | cola máx. 262; utilización 99,7/99,7 % |
+| 4×/48 h, recuperación | 0,6540 / 0,6061 / 0,6510 | 95,8 / 95,2 / 95,4 % | H−D −0,0030; H−P +0,0449 | cola vacía al final; 14,9 h con cola; utilización 39,5/39,8 % |
+
+Detalle complementario de las cohortes y fases de reloj para HLS-B/LightGBM:
+
+| Perfil / fase | Calidad media completadas | Espera media / p90 (h) | Resolución media / p90 (h) | Cola máx. de fase | Utilización junior / senior |
+|---|---:|---:|---:|---:|---:|
+| 4,5×/24 h, base | 0,6799 | 0,000 / 0,000 | 0,263 / 0,386 | 1,0 | 29,6 / 29,6 % |
+| 4,5×/24 h, pulso | 0,6846 | 3,991 / 11,551 | 4,253 / 11,810 | 243,0 | 99,6 / 99,6 % |
+| 4,5×/24 h, recuperación | 0,6817 | 0,288 / 0,222 | 0,549 / 0,641 | 240,9 | 36,8 / 36,8 % |
+| 4×/48 h, base | 0,6799 | 0,000 / 0,000 | 0,263 / 0,386 | 1,0 | 29,6 / 29,6 % |
+| 4×/48 h, pulso | 0,6872 | 4,230 / 11,915 | 4,492 / 12,182 | 261,8 | 99,7 / 99,7 % |
+| 4×/48 h, recuperación | 0,6825 | 0,458 / 1,485 | 0,720 / 1,790 | 257,4 | 39,5 / 39,8 % |
+
+La cola residual ocupa parte de la recuperación aunque su cohorte de nuevas
+llegadas ya vuelve a ser puntual; se vacía en promedio antes de h=168 y no
+quedan pendientes a h=336. La media de espera puede superar p90 cuando pocas
+alertas tardan mucho y la mayoría espera poco.
+
+En ambos perfiles, D1 fue mejor en calidad colectiva durante base y recuperación;
+P1 superó a D1 durante el pulso, con diferencias emparejadas P1−D1 de +0,0725
+(IC95 % [+0,0677; +0,0773]) en 4,5×/24 h y +0,0407 [+0,0368; +0,0446] en
+4×/48 h. En recuperación fueron −0,0462 [−0,0469; −0,0455] y −0,0479
+[−0,0487; −0,0472]. HLS-B−D1 durante los pulsos fue +0,0744 [+0,0701;
++0,0786] y +0,0437 [+0,0410; +0,0463]; durante recuperación fue −0,0020
+[−0,0025; −0,0015] y −0,0030 [−0,0037; −0,0024]. HLS-B siguió el patrón
+útil: D1 en base/recuperación y P1 durante el pulso. La ganancia frente a D1
+procede del pulso; frente a P1, de conservar el comportamiento D1 en base y
+recuperación. No se atribuye superioridad a todas las fases.
+
+En LightGBM, HLS-B cambió de modo 2,18 veces de media y permaneció 20,9 h en
+P1 para el pulso 4,5×/24 h (entrada media h=39,9, retorno h=59,9). En el
+pulso 4×/48 h hizo 6,14 cambios, con 26,9 h en P1; la primera entrada media
+fue h=43,2. La estimación de presión superó el umbral superior cerca de 1,21.
+En este perfil largo hubo retornos momentáneos a D1 incluso dentro del pulso,
+por fluctuación de la tasa trailing de cuatro horas; HLS-B no sostuvo P1 todo
+el episodio. Se mantuvieron sin ajuste la ventana, los umbrales y la
+histéresis. El detalle de hora, presión, ocupación y cola de cada transición
+está en los datos por episodio.
+
+### 25.5 Triaje y carga senior
+
+En el perfil primario 4,5×/24 h, las medias de la traza fueron:
+
+| Clasificador | TP | FP | TN | FN | Recomendación especializada | Trabajo senior ordinario / especializado con HLS-B (h) |
+|---|---:|---:|---:|---:|---:|---:|
+| Bayesian MLP A+C | 2,3 | 35,2 | 2.228,8 | 0,8 | 1,65 % | 212,1 / 8,3 |
+| LightGBM A+C | 2,7 | 101,4 | 2.162,6 | 0,4 | 4,59 % | 200,1 / 22,8 |
+| LSEnsemble A+C | 2,7 | 167,7 | 2.096,3 | 0,4 | 7,52 % | 188,7 / 37,1 |
+
+LightGBM y LSEnsemble comparten sensibilidad; el FPR más alto de LSEnsemble
+añadió aproximadamente 66 falsas alarmas por traza de 2.250 alertas y 14,3 h
+de trabajo especializado senior, reduciendo el trabajo ordinario senior en
+11,4 h. La tasa puntual y R/N se mantuvieron próximos entre ambos clasificadores;
+la mayor carga no produjo una ventaja especial de adaptación porque la señal
+de WAPS mide llegadas totales, no el volumen causado por falsas alarmas.
+Bayesian MLP tiene a la vez menor sensibilidad y FPR, de modo que su diferencia
+no identifica causalmente uno solo de esos dos parámetros. Con prevalencia
+proxy tan baja solo aparecen unas pocas necesidades verdaderas por traza; los
+escenarios no estiman bien la sensibilidad operacional.
+
+En los tres clasificadores, la mayor parte del tiempo-alerta especializado en
+espera ocurrió mientras todos los senior **y también los junior** estaban
+ocupados. En la condición primaria LightGBM/HLS-B fueron 196,5 alerta-h con
+todos los senior ocupados frente a 0,18 alerta-h con juniors libres. Así, a
+esta carga el retraso especializado refleja saturación del pool, no una reserva
+senior ociosa provocada por la cola única.
+
+### 25.6 Integridad, artefactos y alcance de la conclusión
+
+Las 1.800 ejecuciones pasan las invariantes de una investigación por alerta,
+elegibilidad, ausencia de solapamientos, deadlines, estados y trazas idénticas
+entre políticas. No hubo episodios con trabajo pendiente al corte ni fallback
+al motor de calendario. La comparación focalizada continuo/calendario pasa
+para D1, P1 y HLS-B, incluidas asignaciones, SLA, utilización, esperas,
+servicio, resolución y transiciones.
+
+Dos intentos técnicos anteriores completaron el cálculo pero abortaron en
+validaciones/escritura del análisis antes de guardar o examinar métricas; no se
+contaron como réplicas. La ejecución publicada vuelve a generar de forma
+determinista las mismas 100 semillas una sola vez en el artefacto. El protocolo
+no se cambió después de inspeccionar resultados.
+
+Resultados por episodio comprimidos, resumen y manifiesto con hashes:
+`results/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1_RESULTS.json.gz`,
+`results/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1_ANALYSIS.json` y
+`results/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1_MANIFEST.json`. Reproducción
+integral (simula los episodios):
+
+```sh
+python studies/soc_triage_hls_availability_robustness/run_shared_queue_wapsb_confirmatory.py
+```
+
+Reanálisis sin simular:
+
+```sh
+python studies/soc_triage_hls_availability_robustness/run_shared_queue_wapsb_confirmatory.py --analyze-existing
+```
+
+La conclusión defendible para un artículo es acotada: **en esta organización
+sintética compartida, HLS-B supera a D1 y P1 en el indicador colectivo
+preespecificado durante dos pulsos con recuperación, y el resultado se
+reproduce con seis combinaciones de perfil/clasificador**. Las pruebas
+confirmatorias apoyan la complementariedad entre D1 y P1 y una adaptación que
+la aprovecha. No demuestran un beneficio en toda demanda, no calibran calidad
+ni tiempos humanos y no reconstruyen la operación real de GMV-CERT. La
+prevalencia estandarizada continúa siendo solo un proxy experimental de
+necesidad L2; los parámetros de servicio, especialización y deadlines siguen
+siendo sintéticos.

@@ -92,6 +92,9 @@ def test_confirmatory_analysis_builds_primary_secondary_and_phase_outputs():
                             "sla_fraction_on_time": .9, "sla_fraction_late": .1,
                             "sla_fraction_pending": 0.0, "mean_quality_among_completed": .7,
                             "mean_quality_on_time": .71, "arrivals": 10,
+                            "wait_h": {"mean": .1, "p90": .2, "p99": .3},
+                            "resolution_h_completed": {"mean": .3, "p90": .4, "p99": .5},
+                            "service_h_completed": {"mean": .2, "p90": .3, "p99": .4},
                         }
                         summary["operating_phases"][phase] = {
                             "utilization_by_role": {"junior": .3, "senior": .4},
