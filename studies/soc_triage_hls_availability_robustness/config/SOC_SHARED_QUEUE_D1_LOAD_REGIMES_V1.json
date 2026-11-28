@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "study_id": "soc-shared-queue-d1-load-regimes-v1",
+  "base_arrival_rate_per_h": 9.019,
+  "admission_horizon_h": 168,
+  "evaluation_horizon_h": 336,
+  "replicate_seeds": [2026112801, 2026112802, 2026112803, 2026112804, 2026112805],
+  "stationary_multipliers": [0.25, 0.75, 1.0, 1.5, 2.5, 3.0, 3.5],
+  "pulse": {
+    "baseline_multiplier": 1.0,
+    "pulse_multiplier": 4.0,
+    "start_h": 36,
+    "end_h": 60
+  },
+  "coupling": "Generate each seed's unchanged SOCTRA-marked baseline Poisson stream once; preserve project, severity, complexity, hidden need and triage marks, then monotonically time-change arrival epochs by the integrated target intensity. Recompute absolute deadlines using the original severity offset.",
+  "policy": "D1",
+  "notes": [
+    "Demand is synthetic and varied only through arrival timing; organization, service, prevalence, classifier, severity, complexity and policy remain fixed.",
+    "Capacity LP from the shared queue reference is 31.4022 alerts/h at its configured route mix. Multipliers bracket reduced, moderate, elevated, near-capacity and above-capacity rates; regime labels are assigned from outcomes.",
+    "Pulse is 4x for 24 h over baseline to observe overload and recovery; no extrapolation beyond the 336 h evaluation horizon."
+  ]
+}

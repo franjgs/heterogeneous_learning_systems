@@ -1530,3 +1530,162 @@ perfiles y los tiempos no observados de GMV-CERT. La cola especializada solo
 tuvo 59 alertas, por lo que esta semilla no permite inferir prestaciones del
 clasificador ni comportamiento medio a largo plazo. No se ejecutaron P1,
 HLS-B, barridos ni optimización.
+
+## 23. Regímenes de demanda emparejados para cola única, solo D1
+
+### 23.1 Utilización: definición y corrección de la lectura anterior
+
+La utilización de una persona en una ventana de longitud `H` se define como
+`servicio efectivo dentro de [0,H) / disponibilidad individual dentro de
+[0,H)`. Para los ocho calendarios continuos, las disponibilidades son 168 h
+por persona en admisión y 336 h por persona en evaluación. El numerador recorta
+cada intervalo de servicio a la ventana; el trabajo realizado durante el drenaje
+posterior a la admisión no se atribuye a esa ventana. La utilización agregada es
+la suma del servicio recortado dividida por la suma de las horas disponibles;
+ninguna hora senior se cuenta en más de una categoría.
+
+El artefacto histórico de la sección 22 permanece intacto. Su campo agregado
+`utilization_global_admission_horizon` dividió todo el trabajo hasta 336 h entre
+las horas disponibles de las primeras 168 h. En esa semilla se incluyeron
+0,187 h de servicio del drenaje; la cifra comparable y recortada es **27,925 %**
+(375,306 / 1.344 h-persona), frente al campo anterior 27,938 %. La utilización
+de evaluación sí era coherente: **13,969 %** (375,492 / 2.688 h-persona).
+Junior/Senior en admisión fueron 28,374 % / 27,175 %; en evaluación,
+14,191 % / 13,599 %. En la tabla individual histórica, `work_h` era trabajo
+hasta evaluación y `utilization` usaba admisión; por eso no siempre se obtiene
+la utilización multiplicando esa columna de horas por 1/168. La métrica
+recalculada por ventana está en los resultados nuevos, por analista y réplica.
+
+### 23.2 Diseño reproducible
+
+Se usó la base **9,019 alertas/h**, 168 h de admisión y 336 h de evaluación,
+cinco semillas emparejadas (2026112801–2026112805), un solo D1 y la organización
+de referencia sin cambios. Las siete cargas estacionarias son multiplicadores
+0,25; 0,75; 1,0; 1,5; 2,5; 3,0 y 3,5. El pulso utiliza 1,0× entre 0–36 h,
+4,0× entre 36–60 h y vuelve a 1,0× hasta 168 h.
+
+Para acoplar los escenarios, por semilla se genera una sola secuencia marcada
+con el generador SOCTRA existente a la tasa máxima 4× y se aplica un cambio de
+tiempo monótono según la integral de intensidad objetivo. Así los escenarios
+comparten los identificadores y marcas de proyecto, severidad, complejidad,
+necesidad y recomendación para cada alerta común; solo cambian sus instantes de
+llegada. Cada deadline se vuelve a fijar como llegada transformada más el mismo
+plazo sintético de severidad. La duración de servicio, plantilla, perfiles,
+prevalencia y clasificador no se alteran. Las medias se acompañan de desviación
+estándar muestral entre las cinco semillas; son descripciones de réplicas, no
+intervalos de confianza.
+
+Configuración: `config/SOC_SHARED_QUEUE_D1_LOAD_REGIMES_V1.json`.
+Ejecutor: `analyze_shared_queue_d1_load_regimes.py`.
+Resultados reproducibles por réplica, con resúmenes por analista, esperas,
+cola horaria y estado de validación:
+`results/SOC_SHARED_QUEUE_D1_LOAD_REGIMES_V1.json`.
+Comando:
+
+```sh
+python studies/soc_triage_hls_availability_robustness/analyze_shared_queue_d1_load_regimes.py
+```
+
+La capacidad LP de la plantilla compartida, con los perfiles y el mix de rutas
+de referencia, es **31,402 alertas/h**. Sirve como cota de carga asignable, no
+como garantía de espera o cumplimiento SLA. Los regímenes siguientes se
+clasifican a partir de los resultados, no solo de sus multiplicadores.
+
+### 23.3 Resultados estacionarios
+
+Valores `media ± SD`, n=5. La cola positiva es tiempo de reloj acumulado durante
+el cual hubo alertas esperando en evaluación; no es alerta-hora.
+
+| Multiplicador | Llegadas/h realizadas | Utilización admisión / evaluación | Cola máxima | Horas con cola | Espera media / p90 / p99 (h) | Tardías (media) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0,25× | 2,200 ± 0,069 | 7,19 ± 0,22 % / 3,60 ± 0,11 % | 1,0 ± 0,0 | 0,0 ± 0,0 | 0 / 0 / 0 | 0 |
+| 0,75× | 6,726 ± 0,255 | 22,02 ± 0,77 % / 11,02 ± 0,38 % | 1,4 ± 0,5 | 0,1 ± 0,0 | 0 / 0 / 0 | 0 |
+| 1,0× | 8,885 ± 0,254 | 29,14 ± 0,87 % / 14,58 ± 0,43 % | 2,2 ± 1,1 | 0,3 ± 0,2 | 0 / 0 / 0 | 0 |
+| 1,5× | 13,399 ± 0,184 | 43,87 ± 0,59 % / 21,94 ± 0,30 % | 3,4 ± 0,5 | 2,6 ± 0,5 | 0,001 / 0 / 0,054 | 0 |
+| 2,5× | 22,543 ± 0,295 | 73,66 ± 0,90 % / 36,86 ± 0,45 % | 11,4 ± 1,5 | 39,3 ± 1,8 | 0,024 / 0,081 / 0,283 | 0 |
+| 3,0× | 27,133 ± 0,225 | 88,45 ± 0,46 % / 44,32 ± 0,28 % | 17,4 ± 2,3 | 95,2 ± 1,5 | 0,086 / 0,207 / 0,976 | 1,2 ± 1,3 |
+| 3,5× | 31,568 ± 0,333 | 99,51 ± 0,40 % / 51,32 ± 0,51 % | 179,2 ± 34,3 | 170,3 ± 3,6 | 2,314 ± 0,369 / 9,268 ± 1,470 / 11,912 ± 0,207 | 793,6 ± 256,6 |
+
+La media de evaluación es menor que la de admisión porque el denominador de
+evaluación es el doble y la mayor parte de las llegadas ocurre antes de 168 h;
+no significa que el drenaje libere capacidad durante la admisión. En 3,5× la
+tasa solicitada es 31,5665/h, ligeramente superior a la cota LP, y la cola
+crece durante casi todo el periodo. Pese a ello, las 35 réplicas estacionarias
+habían completado las llegadas admitidas antes del corte de evaluación; «0
+pendientes» no elimina las tardanzas acumuladas durante admisión.
+
+En la carga base 1,0×, el promedio de triaje fue TP 1,6; FP 67,4; TN 1.423,0;
+FN 0,6, con 69,0 rutas especializadas y 1.423,6 ordinarias por réplica. El
+trabajo ofrecido esperado medio fue 376,01 h ordinarias y 14,90 h especializadas.
+En 3,5× fue 1.337,43 h y 53,39 h, respectivamente; TP/FP/TN/FN promediaron
+5,8/239,6/5.056,6/1,4. Los valores por carga y las SD de conteos están en el
+JSON. Se conserva que la recomendación L2 (TP+FP) define el tipo de
+investigación; la necesidad verdadera no es la ruta.
+
+Clasificación empírica dentro de este diseño: 0,25× es carga reducida; 0,75× y
+1,0× son moderadas; 1,5×–2,5× son elevadas pero aún sin tardanzas en estas
+réplicas; 3,0× está próximo a saturación y ya produjo algunas tardanzas
+CRITICAL ordinarias; 3,5× es sobrecarga sostenida, con tardanzas en todas las
+combinaciones severidad/modalidad. A 3,5×, la tardanza media fue 14,5 % en
+CRITICAL ordinaria, 11,0 % CRITICAL especializada, 14,9 % HIGH ordinaria,
+13,9 % HIGH especializada, 15,3 % MEDIUM ordinaria y 16,2 % MEDIUM
+especializada. No hubo pendientes al corte; el incumplimiento observado es
+por resolución posterior al deadline, no por censura al final del horizonte.
+
+### 23.4 Pulso, senior y cuello de botella
+
+En el pulso 4× de 24 h se generaron 2.151 ± 38 alertas en la semana; la
+utilización de admisión fue 41,75 ± 0,76 % y la de evaluación 20,89 ± 0,37 %.
+El máximo de cola fue 120 ± 37 y al terminar el pulso seguían esperando
+114 ± 36. La cola estuvo presente 23,64 ± 0,21 h del pulso. Las llegadas del
+intervalo del pulso acumularon 90,6 ± 49,9 tardanzas; hubo 1,2 ± 1,8 tardanzas
+adicionales entre llegadas posteriores y ninguna pendiente al corte. Definimos
+recuperación como la primera cola vacía que permanece vacía seis horas; ocurrió
+en 5,74 ± 1,46 h tras acabar el pulso, en las cinco réplicas. No se extrapola
+este resultado fuera de 336 h.
+
+Los senior ejecutaron alrededor de **89,7 % de sus horas de trabajo en
+investigaciones ordinarias** en todos los regímenes, manteniéndose en torno al
+10,3 % especializado; no hubo regla de reserva L2. En todos los escenarios,
+cuando había especializadas esperando y quedaba algún senior libre, la espera
+observada fue cero. Las horas-alerta especializadas esperando con todos los
+senior ocupados fueron 0,19 en la base, 8,46 a 2,5×, 29,56 a 3,0× y 561,99 a
+3,5× por semana media. De estas, con al menos un junior libre fueron 0,19,
+2,63, 2,48 y 0,74, respectivamente. Así, a 2,5×–3,0× aparece el bloqueo
+temporal de elegibilidad senior mientras alguna capacidad junior está libre;
+en 3,5× casi todo el tiempo-alerta de espera especializada coincide con
+ocupación de los senior y los junior también ocupados, señal de congestión del
+pool completo. Mientras había especializadas en cola, los senior ocuparon
+383,6 horas en ordinarias y 43,2 en especializadas en 3,5×. Son efectos de
+asignación bajo D1 y elegibilidad, no prueba de una política humana observada.
+
+### 23.5 Interpretación, validación y alcance
+
+La cola única elimina la separación rígida de capacidad: los senior absorben
+investigación ordinaria sin contabilizar una segunda capacidad L2. No elimina
+el cuello de elegibilidad cuando todos los senior están temporalmente ocupados;
+al aproximarse o superar la capacidad asignable, el problema pasa a ser carga
+total y las dos categorías esperan. No se cambió la selección D1, ni se priorizó
+L2, reservó senior, transfirió trabajo o balanceó carga. Los resultados por
+analista, proyecto, severidad, modalidad, ventanas horarias y semilla quedan en
+el artefacto reproducible; diferencias de utilización no se interpretan como
+inequidad.
+
+Las validaciones automáticas pasan para las 40 réplicas: cola única, deadlines
+conservados, elegibilidad, ausencia de solapamiento por profesional,
+investigación única, balance admisión = completadas + pendientes y denominadores
+24x7 correctos. La prueba emparejada verifica repetibilidad de las trazas; la
+prueba focalizada de la adaptación del motor compara D1 con su llamada directa
+original. No se ejecutaron P1/HLS-B, campañas de comparación ni optimización.
+
+Estos resultados son un estudio sintético condicionado por los perfiles,
+velocidades, distribución del proyecto 50/30/20, duración de servicio,
+clasificador y prevalencia de la referencia; no estiman rendimiento de personas
+ni operación real de GMV-CERT. Cinco réplicas muestran variabilidad entre
+semillas, no describen colas extremas a largo plazo. El pulso de 4× es un
+escenario de estrés, no una tasa de llegadas observada en SOCTRA. Para un
+experimento posterior de duración limitada, 2,5× ofrece carga elevada sin
+incumplimientos en estas réplicas y 3,0× explora el borde de SLA; 3,5× funciona
+como sobrecarga sostenida. El pulso permite examinar acumulación y drenaje. Son
+casos diagnósticos candidatos, no parámetros calibrados ni una selección de
+política.
