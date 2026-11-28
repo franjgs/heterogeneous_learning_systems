@@ -1,0 +1,132 @@
+% Integrated experimental framework.
+\section{Coupling Triage and Work Organization}
+\label{sec:integrated_framework}
+
+\subsection{From Classification to Investigation Workload}
+\label{subsec:coupling_interface}
+
+SOCTRA and analyst work selection address two stages of a common human--AI service process. We connect empirical classification performance from SOCTRA to the independently configured HLS discrete-event model, generating synthetic recommendations and measuring their consequences for a heterogeneous human team. The integration uses aggregate classifier operating rates rather than replaying operational alert predictions.
+
+A classifier configuration $\theta$ is characterized by the detection probability $p_{\mathrm D}(\theta)$ and false-alarm probability $p_{\mathrm{FA}}(\theta)$ estimated from SOCTRA's historical reference labels. Each simulated alert receives a hidden binary indicator $Y$ of L2 need, drawn with probability $\pi=\Pr(Y=1)$. Conditional on that indicator, a positive escalation recommendation is sampled with probability $p_{\mathrm D}$ when $Y=1$ or $p_{\mathrm{FA}}$ when $Y=0$. The expected fraction of positive recommendations is
+\begin{equation}
+\label{eq:coupling_q}
+q(\theta)=\pi p_{\mathrm D}(\theta)+(1-\pi)p_{\mathrm{FA}}(\theta).
+\end{equation}
+For arrival rate $\lambda$, the resulting offered recommendation flow is $\lambda q(\theta)$, although its arrival at L2 is delayed by L1 service. The positive fraction includes necessary investigations (true positives, TP) and unnecessary recommendations (false positives, FP). Missed needs (false negatives, FN) receive no L2 service in the model.
+
+All incoming alerts first enter L1. Every positive recommendation is assumed to be accepted and to generate an L2 job after L1 completion. An L2 dispatcher can use alert class, deadline, observed arrivals, and expected service, but not the hidden L2-need label. This assumption isolates the effect of recommendations on subsequent workload; it is not a measured recommendation-acceptance rate. Figure~\ref{fig:integrated_arch} summarizes the interface.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{soctra_hls_integrated_architecture.pdf}
+\caption{Integration of empirical SOCTRA operating rates and synthetic L1/L2 service. Positive recommendations generate L2 tasks; task assignment depends on work-selection policy and analyst capacity. The classifier is fixed during each episode, with no feedback from the service system.}
+\label{fig:integrated_arch}
+\end{figure}
+
+\subsection{False-Positive Service Effort and Capacity}
+\label{subsec:coupling_workload}
+
+The number of recommendations does not fully characterize demand: the time needed to process them is also important. We introduce a dimensionless sensitivity parameter $\alpha$ denoting the total realized L2 service duration of an FP relative to a comparable full L2 investigation. For TP tasks, the service multiplier is one; for FP tasks, it is $\alpha$. We evaluate $\alpha\in\{0.25,0.50,0.75,1.00\}$. These are illustrative service-time assumptions. The reference $\alpha=1$ treats every positive recommendation as a full investigation.
+
+Within alert class $k$, let $\pi_k$ denote synthetic need prevalence and let $s_{ik}$ be the base expected service time for analyst $i$. The class-conditional recommendation probability is $q_k=\pi_k p_{\mathrm D}+(1-\pi_k)p_{\mathrm{FA}}$. Before dispatch, expected service is computed using the mixture
+\begin{equation}
+\label{eq:coupling_expected_fp_service}
+\widetilde s_{ik}(\alpha)=s_{ik}\frac{\pi_kp_{\mathrm D}+\alpha(1-\pi_k)p_{\mathrm{FA}}}{q_k},\qquad q_k>0.
+\end{equation}
+The actual service duration is subsequently realized in the event engine according to the hidden TP/FP status. Neither D1, P1 nor WAPS receives that status in advance. The formulation approximates aggregate FP processing duration; it does not explicitly simulate a human verification stage.
+
+Heterogeneous capacity depends on the analyst roster, service rates, and class eligibility. As an approximate demand check, let $x_{ik}$ be the assigned flow of class-$k$ recommendations to analyst $i$, and let $E_i$ be the classes that analyst $i$ is eligible to handle. A feasible fluid allocation at utilization bound $\rho_{\max}$ satisfies
+\begin{equation}
+\label{eq:coupling_capacity}
+\sum_{i:k\in E_i}x_{ik}=\lambda_kq_k,\qquad
+\sum_{k\in E_i}\widetilde s_{ik}(\alpha)x_{ik}\leq\rho_{\max},\qquad
+x_{ik}\geq0.
+\end{equation}
+This calculation describes average offered demand, not realized utilization or deadline compliance. In particular, a feasible average load can coexist with late investigations because of fluctuating arrivals, non-preemptive service, task eligibility, and work-selection rules.
+
+\subsection{Outcome Measures and Joint Feasibility}
+\label{subsec:coupling_feasibility}
+
+The main integrated outcome is timely attention to a synthetic L2 need. Let $T$ denote completion of a correctly recommended L2 task before its individual deadline. We define
+\begin{equation}
+\label{eq:coupling_splus}
+S_+(\theta,\mathcal P,C,\alpha)=\Pr(T\mid Y=1)
+=p_{\mathrm D}(\theta)\,G(\theta,\mathcal P,C,\alpha),
+\end{equation}
+where $G$ is the conditional probability of timely L2 completion given a need and a positive recommendation; $\mathcal P$ is the organizational policy and $C$ describes staffing. Since FN tasks cannot be recovered in this model, $S_+\leq p_{\mathrm D}$ at the population level.
+
+Importantly, $S_+$ measures \emph{correct routing and timely attention}, not whether a human analyst reached the substantively correct investigative conclusion. The simulator also reports the proportion of all admitted alerts completing their physical route by deadline (\emph{routed-task SLA}), offered and realized workload, utilization, backlog, and a separate competence--difficulty quality proxy. None is interchangeable with $S_+$. In particular, the quality proxy is not independently verified investigative correctness, and the organizational $R/N$ in Section~\ref{sec:hls_soc_experiments} is a different modeled expected-outcome measure.
+
+For a set of hypothetical service requirements, the joint feasibility region is
+\begin{equation}
+\label{eq:coupling_set}
+\mathcal F=\left\{(\theta,\mathcal P,C,\alpha):
+\begin{array}{l}
+p_{\mathrm D}(\theta)\geq d_{\min},\\
+\rho_{L2}(\theta,C,\alpha)\leq\rho_{\max},\\
+S_+(\theta,\mathcal P,C,\alpha)\geq s_{\min}
+\end{array}\right\}.
+\end{equation}
+The thresholds are illustrative and are not verified contractual SLAs. This formulation separates prediction, nominal capacity, and punctual service. It provides an assessment of simulated configurations; it is not a deployed control algorithm that changes the classifier threshold in response to queue state.
+
+\subsection{Experimental Design and Statistical Inference}
+\label{subsec:coupling_protocol}
+
+The integrated evaluation uses three fixed SOCTRA escalation operating points, all with standardized labels, combined intrinsic and temporal features ($A+C$), and symmetric classification costs. Table~\ref{tab:coupling_points} reports their empirical rates. Model training, SOCTRA preprocessing, and the source classification experiments are unchanged. Classification rates are used as fixed Bernoulli inputs, not as predictions associated with individual operational records. The three symmetric-cost points provide two complementary comparisons: LightGBM and LSEnsemble share the same reported detection probability but differ in false-alarm probability, while Bayesian MLP offers a lower-false-alarm, lower-detection alternative. This restricted set permits a controlled examination of induced L2 demand and its interaction with work-selection policies. SOCTRA's asymmetric-cost settings are reported in Section~\ref{sec:soctra_triage} to characterize the available predictive trade-offs but are not included in this integrated factorial design. For example, the asymmetric-cost LightGBM escalation point ($p_{\mathrm D}=1.0000$, $p_{\mathrm{FA}}=0.3351$) would generate approximately 336 positive recommendations per 1,000 alerts at the modeled prevalence, compared with 46 for the symmetric-cost point. Characterizing service behavior over that substantially wider workload range would require additional operating conditions; capacity failure cannot be inferred from the recommendation count alone.
+
+\begin{table}[H]
+\caption{Fixed empirical SOCTRA escalation operating points used in the integrated evaluation.}
+\label{tab:coupling_points}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Classifier ($A+C$, standardized) & $p_{\mathrm D}$ & $p_{\mathrm{FA}}$ & BA \\
+\midrule
+LightGBM & 0.8421 & 0.0450 & 0.8986 \\
+LSEnsemble & 0.8421 & 0.0743 & 0.8839 \\
+Bayesian MLP & 0.7042 & 0.0154 & 0.8444 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The experiment evaluates four FP-service fractions ($\alpha=0.25,0.50,0.75,1$), L2 teams of two, three, or four analysts, and D1, P1, and WAPS. Six analysts operate in L1 at the elevated reference load $\rho_{L1}=1.25$. Arrivals are admitted over 24~h, followed by 36~h of drainage. The design uses 400 matched seeds across all configurations, producing $3\times4\times3\times3\times400=43{,}200$ condition--episode records. The integrated design fixes L1 demand at an elevated level and does not characterize classifier--policy interactions across all possible arrival regimes.
+
+\begin{table}[H]
+\caption{Principal synthetic model parameters for the integrated evaluation. Times and deadlines are synthetic model parameters.}
+\label{tab:coupling_parameters}
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Parameter & Setting \\
+\midrule
+Incoming alerts & Poisson; $\rho_{L1}=1.25$; 24~h admission \\
+L1 / L2 analysts & 6 / $\{2,3,4\}$ \\
+Synthetic L2-need prevalence & $\pi=19/14{,}449\simeq0.001315$ \\
+Project class mixture & $0.592/0.236/0.172$ \\
+Severity mixture & $0.50/0.35/0.15$ (low/medium/high) \\
+Individual deadlines & $12/4/1$~h (low/medium/high) \\
+Base L1 service per class & $0.20/0.25/0.30$~h, analyst-speed adjusted \\
+Base L2 service per class & $0.75/0.90/1.00$~h, analyst-speed adjusted \\
+Difficulty and competence & $\mathrm{Beta}(2,2)$ difficulty; fixed synthetic competence profiles \\
+FP service multiplier & $\alpha=0.25,0.50,0.75,1.00$ \\
+Acceptance / recovery & All positive recommendations accepted; no FN recovery \\
+WAPS window / thresholds & 4~h / $1.05$ and $1.20$ \\
+Drain / replications & 36~h / 400 paired seed blocks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Project eligibility and analyst-specific competence and speed patterns are fixed by the documented roster generator; full configuration and executable specifications are provided with the companion code. The prevalence is a proxy derived from historical standardized escalation decisions, not a measured prevalence of objectively necessary investigations. Across the 400 seeds, 474 unique synthetic L2 needs arise, including 133 seeds with no needs. The 43,200 records share underlying traces and must not be treated as independent observations.
+
+For seed $j$, let $n_j$ be its synthetic needs and $t_j$ the number both positively recommended and finished by deadline. The pooled endpoint is
+\begin{equation}
+\label{eq:coupling_pooled}
+\widehat S_+=\frac{\sum_jt_j}{\sum_jn_j}.
+\end{equation}
+A zero-need seed adds zero to both totals, rather than a falsely observed zero service rate. For each comparison, a paired seed-cluster bootstrap resamples whole seed blocks (10,000 replicates), retaining the same sampled seeds across classifiers, policies, capacities, and $\alpha$ values. Interactions between classifiers $A,B$ and policies $P,Q$ are assessed as
+\begin{equation}
+\label{eq:coupling_interaction}
+I_{A,B;P,Q}=\bigl[S_+(A,P)-S_+(B,P)\bigr]
+-\bigl[S_+(A,Q)-S_+(B,Q)\bigr].
+\end{equation}
+The 108 classifier--policy interaction contrasts are treated as exploratory comparisons. Alongside pointwise bootstrap intervals, we report familywise intervals obtained using a paired max-$|z|$ procedure over that family. All intervals quantify Monte Carlo variation conditional on the fixed empirical SOCTRA rates and synthetic scenario; uncertainty in the empirical rates and structural assumptions is not propagated.

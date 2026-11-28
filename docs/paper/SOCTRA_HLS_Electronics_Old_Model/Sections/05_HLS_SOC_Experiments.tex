@@ -1,0 +1,91 @@
+% Organizational policy evaluation using independently sampled synthetic scenarios.
+\section{Organizational Simulation and Results}
+\label{sec:hls_soc_experiments}
+\label{sec:soc_organization_results}
+
+\subsection{Experimental Design}
+\label{subsec:soc_experimental_design}
+
+The organizational policies are compared on matched synthetic alert arrivals and identical analyst configurations. The simulation episode is the unit of statistical inference, rather than the individual alert. Three complementary experimental designs examine fixed policies under stationary demand, workload-adaptive selection across different demand profiles, and the dependence of policy performance on overload intensity and duration. They estimate the model-based expected deadline-weighted resolution fraction $R/N$ defined in Equation~\eqref{eq:hls_expected_return}; this endpoint is distinct from the need-specific timely-service measure $S_+$ used for integrated triage evaluation.
+
+For stationary-demand comparisons, D1 and P1 are evaluated using 100 paired seeds per load, with $\rho=1.25$ as the principal overload condition. WAPS and D1 are compared using 100 paired seeds across four equally weighted profiles: stationary moderate demand, stationary overload, increasing demand, and recovery. Both designs admit alerts for 24~h and allow a further 24~h for queue drainage. The primary WAPS contrast averages the four profile-specific differences within each paired seed.
+
+The operating-region analysis covers 30 combinations of peak demand and overload duration, with 20 paired seeds per combination and 40 additional seeds in six prespecified configurations close to a modeled recovery boundary. Load starts at $\rho=0.85$, increases after 4~h for a pulse of 2--16~h, and then returns to $\rho=0.85$ for another 20~h of arrivals. The admission duration is therefore $H=4+T_{\mathrm{pulse}}+20$~h, followed by 24~h of drainage. Additional sensitivity experiments vary modeled deadlines and L1/L2 staffing. Paired contrasts and 95\% confidence intervals are reported for each design, without pooling their independent seed samples or mixing $R/N$ with $S_+$.
+
+\subsection{Why Work Selection Matters under Load}
+\label{subsec:soc_baseline_results}
+
+The decentralized D1 policy becomes congested as incoming work approaches the modeled L1 capacity. At high loads, L1 utilization approaches saturation and queues increase sharply in the model. No free analyst was left with eligible pending work after dispatch. This suggests that the main opportunity for improvement was the \emph{order} in which work was selected, rather than unused feasible capacity.
+
+The paired D1--P1 comparisons show a clear change in relative performance as load increases (Figure~\ref{fig:soc_load_dependence}). At moderate load, D1 achieves a higher modeled expected deadline-weighted resolution fraction. When deadlines become harder to meet under sustained overload, P1 becomes preferable. The plotted points describe the evaluated configurations; they do not identify a universal switching threshold.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{Figures/soc_load_dependence.pdf}
+\caption{Fixed-policy performance as a function of synthetic load. The panels show terminal $R/N$ for D1 and P1 and their paired difference with 95\% CIs (100 seeds per load). Connecting lines guide the eye; they are not fitted response functions.}
+\label{fig:soc_load_dependence}
+\end{figure}
+
+The stationary-overload comparison is summarized in Table~\ref{tab:soc_confirmatory_p1}. The improvement is substantial, but its mechanism matters: P1 completes more alerts within their deadlines while accepting lower modeled resolution quality among completed tasks. Under less congested conditions, this quality loss is no longer offset by a sufficient gain in timeliness.
+
+\begin{table}[H]
+\caption{Prespecified D1--P1 comparison at stationary overload ($\rho=1.25$); 100 paired episodes. Quality is the modeled expectation among completed alerts.}
+\label{tab:soc_confirmatory_p1}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Measure & D1 & P1 \\
+\midrule
+Terminal $R/N$ & 0.5180 & 0.6162 \\
+Terminal deadline compliance & 0.7556 & 0.9663 \\
+Quality among completed alerts & 0.6749 & 0.6378 \\
+\midrule
+\multicolumn{3}{l}{Paired $R/N$ difference: $+0.0982$; 95\% CI $[0.0891,\,0.1073]$; $p<0.001$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This corresponds to a gain of 9.82 percentage points, or 18.95\% relative to D1. P1 outperformed D1 in 98 of the 100 episodes. The result remained positive in the prespecified sensitivity tests on deadlines and competence dispersion. This advantage applies to the tested overload configuration, rather than every workload.
+
+\subsection{WAPS Performance across Demand Profiles}
+\label{subsec:soc_hlsb_results}
+
+WAPS uses the same observation window and switching thresholds across the demand profiles. The main comparison is the mean paired WAPS--D1 effect after averaging the four scenarios equally \emph{within each seed}. Each seed therefore contributes one independent observation to the primary comparison.
+
+Table~\ref{tab:soc_waps_validation} distinguishes the aggregate result from the four scenario-specific effects. The estimated aggregate gain comes mainly from stationary overload. WAPS shows a small loss at stationary moderate load, while neither transition provides conclusive evidence of improvement over D1.
+
+\begin{table}[H]
+\caption{WAPS performance across four demand profiles: terminal $R/N$ and paired effects relative to D1 (100 paired seeds per scenario). The aggregate gives equal weight to the four scenarios.}
+\label{tab:soc_waps_validation}
+\label{tab:soc_hlsb_scenarios}
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Scenario & D1 & WAPS & Difference & 95\% CI \\
+\midrule
+Moderate ($\rho=1.00$) & 0.6699 & 0.6686 & $-0.0013$ & [$-0.0018$, $-0.0009$] \\
+Overload ($\rho=1.25$) & 0.5233 & 0.6339 & $+0.1106$ & [0.1036, 0.1175] \\
+Moderate $\rightarrow$ overload & 0.6540 & 0.6542 & $+0.0002$ & [$-0.0041$, 0.0045] \\
+Overload $\rightarrow$ recovery & 0.6563 & 0.6597 & $+0.0034$ & [$-0.0011$, 0.0078] \\
+\midrule
+Equally weighted aggregate & 0.6259 & 0.6541 & $+0.02820$ & [0.02526, 0.03115] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{Figures/soc_waps_effects.pdf}
+\caption{WAPS--D1 paired effects across the four demand profiles. Markers denote mean differences and horizontal intervals the reported 95\% CIs. The aggregate is shown separately because it represents a predefined mixture, not a fifth scenario.}
+\label{fig:soc_hlsb_effects}
+\end{figure}
+
+The aggregate improvement is 4.51\% relative to D1 ($p<0.001$), and 98 of the 100 seed-level aggregate differences favor WAPS. This does not imply that WAPS wins every scenario. In particular, the controller responds with a delay because its load estimate uses past arrivals. In the increasing-load experiment, the first activation of P1 occurred on average 3.87 h after overload began. During recovery, the mean return to D1 took 1.88 h among episodes still in P1 when recovery began. These are observed switching delays, not proof that a particular switching time caused the final result.
+
+\subsection{Dependence on Operating Conditions}
+\label{subsec:soc_operating_map}
+
+Additional simulations vary overload intensity and duration, deadlines, staffing, and the distribution of demand profiles. The preferred work-selection policy changes across the tested conditions: P1 is generally more effective under sustained deadline pressure, while D1 can retain an advantage when demand is less restrictive. WAPS is distinguishable from both fixed policies in only two of 30 load--duration configurations using nominal paired intervals; these exploratory comparisons do not establish a general adaptive advantage. Increasing staffing can also have a greater effect than changing the dispatch rule in severely loaded configurations.
+
+A separate analysis over 12 equally weighted synthetic demand profiles compares WAPS with the best fixed policy selected in advance for the entire mixture. The resulting WAPS advantage is small ($0.0005$ in terminal $R/N$), with a paired bootstrap 95\% interval of $[-0.0013,0.0024]$. Thus, adaptation does not show a distinguishable gain over the best fixed policy for that mixture. These organizational results establish that workload and work-selection rules matter, but they do not evaluate the additional demand generated by SOCTRA classifications. The integrated evaluation in Sections~\ref{sec:integrated_framework} and~\ref{sec:integrated_results} considers that interface directly, using the distinct need-specific timely-service outcome $S_+$.

@@ -1,0 +1,94 @@
+\section{Integrated Evaluation Results}
+\label{sec:integrated_results}
+
+\subsection{Classifier Operating Points and Induced Investigation Work}
+\label{subsec:coupling_tradeoff}
+
+Even before simulating analyst queues, the operating points in Table~\ref{tab:coupling_points} imply markedly different recommendation flows. At the reference synthetic prevalence $\pi=19/14{,}449$, Equation~\eqref{eq:coupling_q} gives approximately 46.0, 75.3, and 16.3 positive recommendations per 1,000 incoming alerts for LightGBM, LSEnsemble, and Bayesian MLP, respectively. Table~\ref{tab:coupling_workload} separates the needs identified from the false-positive work entering L2.
+
+\begin{table}[H]
+\caption{Analytical expected recommendations and associated FP service per 1,000 synthetic alerts. Values use fixed published classifier rates, modeled prevalence, and the synthetic service mix.}
+\label{tab:coupling_workload}
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Classifier & TP & FP & All positive & FP service, $\alpha=1$ (h) \\
+\midrule
+LightGBM & 1.107 & 44.941 & 46.048 & 36.88 \\
+LSEnsemble & 1.107 & 74.202 & 75.310 & 60.89 \\
+Bayesian MLP & 0.926 & 15.380 & 16.306 & 12.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+LightGBM and LSEnsemble share the published detection probability $0.8421$. Nevertheless, LSEnsemble issues approximately 63\% more positive recommendations, almost entirely because its false-alarm probability is higher. This comparison isolates a specific mechanism: similar detection can generate substantially different demands on human specialists. The resulting service outcome, however, also depends on FP handling time and available capacity; recommendation counts alone do not determine deadline compliance.
+
+\subsection{Work-Selection Policies under Elevated L1 Demand}
+\label{subsec:coupling_policy_results}
+
+Table~\ref{tab:coupling_policy_main} reports pooled need-specific timely service, $\widehat S_+$, with two L2 analysts and $\alpha=1$. All three classifiers were simulated on paired exogenous traces. The denominator is 474 synthetic L2 needs for each configuration; it includes those missed by the classifier. These values measure timely attention after correct routing, not investigative correctness.
+
+\begin{table}[H]
+\caption{Pooled need-specific timely service $\widehat S_+$ with $\alpha=1$, two L2 analysts, and elevated L1 load ($\rho_{L1}=1.25$). Brackets give pointwise paired seed-cluster bootstrap 95\% intervals.}
+\label{tab:coupling_policy_main}
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Classifier & D1 & P1 & WAPS \\
+\midrule
+LightGBM & 0.517 [0.475, 0.560] & 0.717 [0.675, 0.758] & 0.698 [0.656, 0.739] \\
+LSEnsemble & 0.464 [0.420, 0.509] & 0.622 [0.574, 0.672] & 0.616 [0.569, 0.663] \\
+Bayesian MLP & 0.439 [0.395, 0.482] & 0.635 [0.591, 0.678] & 0.612 [0.567, 0.655] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this subset, switching from D1 to P1 improves the estimated timely service of needs for all three classifier points. The paired P1--D1 differences are $0.2004$ [0.1564, 0.2447] for LightGBM, $0.1582$ [0.1140, 0.2059] for LSEnsemble, and $0.1962$ [0.1569, 0.2369] for Bayesian MLP. WAPS also exceeds D1, but its point estimate is below P1 in each case. For LightGBM and LSEnsemble, WAPS--P1 intervals contain zero; for Bayesian MLP the pointwise interval is negative. These comparisons are exploratory and are not multiplicity-adjusted.
+
+The pattern extends descriptively across the 36 classifier--$\alpha$--roster cells: both P1 and WAPS have higher $\widehat S_+$ point estimates than D1, while WAPS is below P1 in every cell. The 36 direct WAPS--D1 and P1--D1 pointwise intervals exclude zero in the positive direction; 27 of 36 WAPS--P1 intervals exclude zero in the negative direction. The modeled results do not establish an advantage of workload adaptation over the fixed deadline-oriented rule. One possible explanation is that WAPS starts in D1 mode and switches towards deadline-oriented selection only after its workload estimator and hysteresis thresholds provide sufficient evidence. Under sustained overload, P1 instead prioritizes deadlines from the start. The four-hour estimation window does not imply a fixed four-hour switching delay, and the present experiments do not isolate this initial-response mechanism from other policy differences.
+
+An important qualification concerns the upstream bottleneck. L1 operates at $\rho_{L1}=1.25$ and remains nearly saturated at the end of the admission interval, with approximately 219--225 alerts waiting across conditions. By comparison, L2 admission-end backlog ranges from approximately 0.10 to 3.33 alerts. This contrast indicates that congestion is concentrated upstream in the tested scenario, although a small L2 backlog does not by itself establish that every necessary investigation can meet its deadline. Since P1 and WAPS operate at both L1 and L2, their overall advantage over D1 can reflect faster or more appropriate L1 ordering, L2 dispatch, or both. It must not be attributed exclusively to the handling of classifier-generated false positives.
+
+\subsection{Sensitivity to False-Positive Investigation Effort}
+\label{subsec:coupling_alpha}
+
+The relative attractiveness of a classifier changes when unnecessary recommendations require less human service. Under P1 with two L2 analysts, the estimated LSEnsemble--Bayesian MLP difference in $S_+$ is $+0.1139$ with 95\% pointwise CI [0.0825, 0.1470] at $\alpha=0.25$. At $\alpha=1$, the corresponding difference is $-0.0127$ [-0.0574, 0.0333]. Hence LSEnsemble has a supported advantage in the low-FP-effort case, while the difference at full FP effort is not distinguishable from zero at the stated confidence level. The change in pointwise ordering is conditional on the modeled task-time assumptions; it does not establish that either classifier is preferable in production.
+
+For LightGBM with two L2 analysts, changing from $\alpha=1$ to $0.25$ increases $S_+$ under P1 by $0.0401$ [0.0227, 0.0589], while the corresponding WAPS change is $0.0148$ [-0.0044, 0.0351]. These contrasts show why the same classifier rates can yield different service consequences depending on the time spent handling false-positive recommendations. Figure~\ref{fig:coupling_alpha} shows the four evaluated FP-service fractions under P1 with two L2 analysts; complete scenario results are available in the reproducibility artifacts.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{soctra_hls_fp_effort_comparison.pdf}
+\caption{Paired LSEnsemble-minus-Bayesian-MLP difference in timely service $S_+$ under P1 with two L2 analysts at all four evaluated FP-service fractions. Error bars indicate pointwise 95\% paired seed-cluster bootstrap confidence intervals; the dashed line indicates zero difference. These comparisons are conditional on fixed SOCTRA rates.}
+\label{fig:coupling_alpha}
+\end{figure}
+
+\subsection{Classifier--Organization Interactions}
+\label{subsec:coupling_interaction}
+
+The key integrated question is whether the operational difference between two classifiers depends on which work-selection policy processes their recommendations. The paired interaction in Equation~\eqref{eq:coupling_interaction} makes this dependence explicit. Across 108 exploratory classifier-pair--policy-pair contrasts, 46 pointwise 95\% bootstrap intervals exclude zero. With simultaneous familywise intervals based on the maximum absolute standardized bootstrap statistic, nine intervals still exclude zero. Seven occur at $\alpha=0.25$ and two at $\alpha=0.50$; none occur at $\alpha=0.75$ or $1$.
+
+A representative example is the LightGBM--Bayesian MLP interaction comparing P1 with D1, with three L2 analysts (Table~\ref{tab:coupling_interactions}). A positive value means that P1, relative to D1, increases the LightGBM-minus-MLP service contrast. The familywise intervals exclude zero for the two lower FP-duration assumptions only.
+
+\begin{table}[H]
+\caption{Exploratory LightGBM--Bayesian MLP interaction $I_{\mathrm{LightGBM,MLP;P1,D1}}$ with three L2 analysts, using paired simulation episodes. The familywise intervals account for all 108 evaluated interactions.}
+\label{tab:coupling_interactions}
+\centering\small
+\begin{tabular}{rrrr}
+\toprule
+$\alpha$ & Estimated interaction & Pointwise 95\% CI & Familywise 95\% CI \\
+\midrule
+0.25 & +0.05696 & [0.03720, 0.07957] & [0.01970, 0.09423] \\
+0.50 & +0.04008 & [0.02170, 0.06040] & [0.00545, 0.07472] \\
+0.75 & +0.03797 & [0.01578, 0.06114] & [-0.00205, 0.07800] \\
+1.00 & +0.03797 & [0.01735, 0.06054] & [-0.00029, 0.07624] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These results support a classifier--policy interaction within the simulated two-level system: the operational difference between classifiers is not constant across work-selection policies, particularly when FP tasks require relatively short service. Matched arrival traces and synthetic needs, together with the common L1 demand process, permit a controlled comparison of classifier-generated L2 demand within each policy. However, they do not constitute a factorial separation of L1 scheduling from L2 scheduling. In particular, the interaction contrast does not quantify how much of the result is mediated by changes in L1 completion times or by L2 selection and service. The multiple-comparison correction limits the number of distinguishable effects, and the analysis remains exploratory. Neither an L2-specific causal mechanism nor an operationally optimal policy is established.
+
+\subsection{Detection, Capacity, and Timely-Service Feasibility}
+\label{subsec:coupling_frontier}
+
+The feasibility formulation in Equation~\eqref{eq:coupling_set} provides a complementary screening tool for checking whether detection, average processing capacity, and timely service can be met together under specified modeling assumptions. Detection and offered-load checks can be satisfied even when queueing and work selection prevent sufficient timely attention. The integrated evaluation includes 474 unique synthetic needs across 400 paired episodes. It compares simulated service outcomes at an elevated L1 load, without establishing staffing requirements or SLA guarantees for any specific organization. In the $\alpha=1$, two-L2 LightGBM--P1 condition, $\widehat S_+=0.717$ with pointwise 95\% interval [0.675, 0.758]; its lower bound does not clear $0.70$. More generally, feasibility depends on the chosen thresholds and model scenario. Accordingly, the constraints are used to organize conditional trade-offs and identify configurations meriting closer inspection, rather than to claim a calibrated feasibility frontier or a validated staffing decision rule.

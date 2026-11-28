@@ -1,0 +1,207 @@
+
+% SOCTRA--HLS: Human--AI Triage and Work Organization
+% Electronics (MDPI)
+%
+% Main document.
+% Scientific content is maintained in Sections/*.tex.
+% Based on the official MDPI template.
+
+\documentclass[electronics,article,submit,moreauthors]{Definitions/mdpi}
+
+% ----------------------------------------------------------
+% Publication metadata
+% ----------------------------------------------------------
+
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+
+\pubyear{2026}
+\copyrightyear{2026}
+
+\datereceived{}
+\daterevised{}
+\dateaccepted{}
+\datepublished{}
+
+% ----------------------------------------------------------
+% Packages
+% ----------------------------------------------------------
+
+% The MDPI class already loads common packages including
+% amsmath, graphicx, booktabs, natbib and hyperref.
+
+\usepackage{pgfplots}
+\usepackage{siunitx}
+\usepackage{adjustbox}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage{arydshln}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes}
+
+\graphicspath{{Figures/}}
+
+% ----------------------------------------------------------
+% Title
+% ----------------------------------------------------------
+
+\Title{Coupling AI-Assisted Triage and Heterogeneous Human Work Organization: A Capacity-Aware Framework for Security Operations Centers}
+
+% ----------------------------------------------------------
+% Authors and affiliations
+% ----------------------------------------------------------
+
+\Author{
+Lorena \'Alvarez-P\'erez $^{2}$,
+Francisco-Javier Gonz\'alez-Serrano $^{1,*}$,
+Marcelino L\'azaro-Teja $^{1}$,
+Aitor Guti\'errez-L\'opez $^{3}$,
+Jos\'e-Luis \'Alvarez-Aldana $^{3}$,
+Marta Gil-L\'opez $^{3}$,
+Andr\'es Izquierdo-N\'u\~nez $^{3}$ and
+Jairo Montero-Santos $^{3}$
+}
+
+\AuthorNames{
+Lorena \'Alvarez-P\'erez,
+Francisco-Javier Gonz\'alez-Serrano,
+Marcelino L\'azaro-teja,
+Aitor Guti\'errez-L\'opez,
+Jos\'e-Luis \'Alvarez-Aldana,
+Marta Gil-L\'opez,
+Andr\'es Izquierdo-N\'u\~nez and
+Jairo Montero-Santos
+}
+
+\address{%
+$^{1}$ Department of Signal Theory and Communications,
+Universidad Carlos III de Madrid,
+Avda. Universidad 30,
+28911 Legan\'es, Spain;\\
+$^{2}$ CEIEC Institute Research,
+Universidad Francisco de Vitoria,
+Crta. Pozuelo-Majadahonda KM 1.800,
+Pozuelo de Alarc\'on (Madrid), Spain;\\
+$^{3}$ GMV,
+Isaac Newton 11,
+Tres Cantos 28760, Madrid, Spain,
+and Juan de Herrera 17,
+Boecillo 47151, Valladolid, Spain
+}
+
+\corres{Correspondence: fran@ing.uc3m.es}
+
+% ----------------------------------------------------------
+% Previous conference publication
+% ----------------------------------------------------------
+
+% The MDPI class supplies the introductory wording.
+% Do not repeat "This paper is an extended version..."
+
+\conference{%
+``AI-Driven Alert Triage in Security Operations Centers:
+Imbalanced Learning with Human-in-the-Loop Contextual
+Bias Modeling'', presented at AIAI 2026,
+Chania, Greece, 16--19 July 2026
+}
+
+% ----------------------------------------------------------
+% Abstract
+% ----------------------------------------------------------
+
+\abstract{
+Automated triage identifies cases requiring specialist attention, but classification metrics alone do not describe how effectively human teams can process its recommendations. We examine this interaction by connecting empirical escalation operating points from SOCTRA to a discrete-event model of heterogeneous Level-1 and Level-2 analysts. The evaluation considers three fixed classifier configurations, three work-selection policies, L2 teams of two to four analysts, and four assumptions about false-positive processing time, using 400 paired synthetic simulation episodes. At the modeled prevalence, LightGBM and LSEnsemble have the same published detection probability but generate approximately 46 and 75 positive recommendations per 1,000 alerts, respectively. Under elevated L1 demand, deadline-oriented prioritization (P1) and workload-adaptive policy selection (WAPS) both yield higher point estimates of timely attention to necessary L2 cases than decentralized selection (D1), while WAPS does not exceed P1 in any evaluated condition. The relative operational differences between classifier configurations depend on organizational policy and assumed false-positive processing effort; nine of 108 exploratory classifier--policy contrasts have familywise-adjusted 95\% confidence intervals excluding zero. A complementary detection--capacity--service formulation distinguishes predictive requirements, offered workload, and timely attention. Because L1 is heavily loaded and the policies operate at both levels, these interactions are properties of the coupled simulated organization, rather than effects attributable solely to L2 scheduling. The study does not establish measured improvements in operational SOC performance.
+}
+
+
+% ----------------------------------------------------------
+% Keywords
+% ----------------------------------------------------------
+
+\keyword{
+human--AI systems;
+AI-assisted triage;
+human work organization;
+heterogeneous resources;
+security operations center;
+imbalanced classification;
+workload management;
+service-level agreements;
+discrete-event simulation
+}
+
+% ----------------------------------------------------------
+% Main document
+% ----------------------------------------------------------
+
+\begin{document}
+
+\input{Sections/01_Introduction}
+
+\input{Sections/02_Related_Work}
+
+\input{Sections/03_SOCTRA_Triage}
+
+\input{Sections/04_HLS_SOC_Model}
+
+\input{Sections/05_HLS_SOC_Experiments}
+
+\input{Sections/06_Integrated_Framework}
+
+\input{Sections/07_Integrated_Results}
+
+\input{Sections/08_Discussion}
+
+\input{Sections/09_Conclusions}
+
+% ----------------------------------------------------------
+% Author statements
+% Complete with verified information before submission.
+% ----------------------------------------------------------
+
+\authorcontributions{
+Author contributions to be confirmed.
+}
+
+\funding{
+Funding information to be confirmed.
+}
+
+\institutionalreview{
+Ethics statement to be confirmed, if applicable.
+}
+
+\informedconsent{
+Informed consent statement to be confirmed,
+if applicable.
+}
+
+\dataavailability{
+Code, configurations, synthetic outputs, and reproducibility instructions are available in the \href{https://github.com/franjgs/heterogeneous_learning_systems/tree/9772abae1bfcd2c810760e68ecd8fba107d320f0f}{SOCTRA--HLS study repository} (commit \texttt{9772abae1bfcd2c8}; accessed 21 November 2026). The generated results are synthetic; underlying industrial alert records are not publicly available with these artifacts.
+}
+
+\conflictsofinterest{
+Conflicts of interest statement to be confirmed.
+}
+
+% ----------------------------------------------------------
+% References
+% ----------------------------------------------------------
+
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
+\bibliography{refs}
+
+\PublishersNote{}
+
+\end{adjustwidth}
+
+\end{document}

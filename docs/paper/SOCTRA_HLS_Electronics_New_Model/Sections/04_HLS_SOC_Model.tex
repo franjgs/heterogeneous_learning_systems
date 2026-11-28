@@ -1,0 +1,73 @@
+% Organizational model. Scientific snapshot: commit 20cffed6b7a325cb44b7e73b7295ad946be46982.
+% WAPS is the manuscript name for the implementation identified as HLS-B.
+\section{Organization of Heterogeneous SOC Analysts}
+\label{sec:hls_soc_model}
+
+\subsection{Analyst Heterogeneity and Work Organization}
+\label{subsec:hls_scope}
+
+Alert triage determines which events require attention. A separate decision concerns who should investigate them and in what order. In a Security Operations Center (SOC), analysts differ in technical competence, client experience, and the time they need to handle a given alert. Not every analyst is eligible for every task. These differences matter when several alerts compete for a limited number of analysts and have different deadlines.
+
+Assigning an alert to a highly competent analyst may increase its expected resolution quality, but this choice can delay other investigations. Giving priority to urgent work may instead increase the number of alerts completed on time, at the cost of assigning some of them to less competent analysts. The best decision for one investigation is therefore not necessarily the best decision for the team.
+
+We study this trade-off as a dynamic work-allocation problem with heterogeneous resources. Our aim is to establish when different selection rules are preferable and whether a simple supervisor can exploit their complementarity as demand changes. The organizational analysis follows the heterogeneous learning systems (HLS) perspective, although the supervisor considered here does not learn online.
+
+\subsection{Discrete-Event SOC Model}
+\label{subsec:hls_simulation_model}
+
+The simulator represents two investigation levels. Level-1 (L1) analysts initially handle incoming alerts; some investigations are escalated to Level-2 (L2). Let $\mathcal{A}$ denote the set of admitted alerts and $\mathcal{I}_{\ell}$ the set of analysts at level $\ell\in\{1,2\}$. Alert $a\in\mathcal{A}$ has an arrival time $t_a$, class $k(a)$, deadline $d_a$, and modeled difficulty. The eligible analysts for class $k$ form the set $\mathcal{E}_k$. Analyst $i$ has modeled competence $c_{ik}$ for that class and an estimated service time $s_{ia}$ for alert $a$.
+
+An idle analyst may start an eligible pending task. Service is non-preemptive: an ongoing investigation continues even if a more urgent alert arrives. Pending alerts wait in queues without capacity limits and are not discarded after missing their deadlines. For an escalated alert, completion is measured at the end of L2 processing. This distinction is essential because completing the initial L1 investigation does not necessarily resolve the alert.
+
+The human work organization model is a configurable synthetic representation of a heterogeneous service system. Its staffing, scheduling, dispatch policies, service times, competencies, and deadlines are experimental assumptions and do not reproduce the operational procedures of any particular SOC. The organizational experiments do not replay SOCTRA alert traces or use SOCTRA classifier outputs to dispatch work; the empirical triage evaluation and synthetic organization experiments are distinct components.
+
+
+\subsection{Fixed Work-Selection Policies}
+\label{subsec:hls_policies}
+
+The decentralized policy D1 is a synthetic work-selection rule in which individual analysts choose eligible pending tasks using estimated urgency, competence, and resource availability.
+
+In D1, available analysts are considered in a reproducibly randomized order. Each analyst selects an eligible pending alert according to the following criteria, applied sequentially: higher predicted temporal risk, higher individual competence, fewer other available eligible analysts, and finally deadline, arrival time, and alert identifier. Temporal risk is defined as
+\begin{equation}
+\label{eq:hls_d1_risk}
+r_{ia}(t)=\operatorname{clip}\!\left(
+\frac{s_{ia}-(d_a-t)}{s_{ia}},0,1
+\right).
+\end{equation}
+D1 relies on each analyst's own competence and service-time estimates, without requiring detailed knowledge of other analysts' competencies or future alert arrivals. Assignments are made independently rather than through joint optimization.
+
+Policy P1 follows a different approach, prioritizing the eligible alert with the smallest predicted slack after service:
+\begin{equation}
+\label{eq:hls_slack}
+\sigma_{ia}(t)=d_a-t-s_{ia}.
+\end{equation}
+Ties are resolved by deadline, arrival time, and alert identifier. Unlike D1, P1 emphasizes deadline urgency rather than individual competence when selecting tasks. Both policies operate under the same analyst availability and eligibility constraints.
+
+Additional fixed policies were evaluated as exploratory controls. P2 prioritizes individual competence, P3 favors alerts with fewer available eligible analysts, P4 uses centralized assignment, and P5 introduces selective coordination. These alternatives allow us to compare different organizational criteria rather than establish the superiority of centralized assignment. In the evaluated scenarios, P4 and P5 did not produce simultaneous multiple assignments.
+
+\subsection{Workload-Adaptive Policy Selection}
+\label{subsec:hls_adaptive}
+
+Neither D1 nor P1 is designed for every workload. D1 takes competence into account when choosing work; P1 gives greater weight to the risk of missing deadlines. We therefore consider \emph{Workload-Adaptive Policy Selection} (WAPS), which chooses between these two unchanged dispatch rules.
+
+WAPS estimates the arrival rate from a trailing window of length $w$ and divides it by the modeled fluid processing capacity $\mu_{\mathrm{team}}$:
+\begin{equation}
+\label{eq:hls_estimated_load}
+ \widehat{\rho}_w(t)=\frac{\widehat{\lambda}_w(t)}{\mu_{\mathrm{team}}},\qquad
+ \widehat{\lambda}_w(t)=\frac{1}{w}\sum_{a\in\mathcal{A}}\mathbb{I}\{t-w<t_a\leq t\}.
+\end{equation}
+The capacity is calculated before an episode from the configured roster, eligibility, service characteristics, and class mixture. The observation window is $w=4$ h. WAPS starts in D1, activates P1 when $\widehat{\rho}_w(t)\geq1.20$, and returns to D1 when $\widehat{\rho}_w(t)\leq1.05$. Between these thresholds, the current mode is retained. This hysteresis limits switching caused by small fluctuations in the load estimate.
+
+The supervisor uses only arrivals observed up to the current time. It does not receive the scenario's nominal load, predict future changes, interrupt ongoing investigations, or change the internal rules of D1 and P1. Its parameters remain fixed throughout an episode. WAPS is therefore an adaptive \emph{policy selector}, not an online learning algorithm or a global assignment optimizer.
+
+\subsection{Collective Performance Measure}
+\label{subsec:hls_metrics}
+
+For the organizational policy experiments, the primary outcome combines deadline compliance with a model-based probability of successful task resolution. It is distinct from the integrated need-specific timely-service endpoint $S_+$ defined in Section~\ref{subsec:coupling_feasibility}. Let $p_a$ denote the assigned analyst's modeled probability of successfully resolving task $a$, and $T_a^{\mathrm{fin}}$ its terminal completion time. At evaluation cutoff $c$, the expected deadline-weighted resolution fraction is
+\begin{equation}
+\label{eq:hls_expected_return}
+ \frac{R(c)}{N}=\frac{1}{N}\sum_{a=1}^{N}p_a\,\mathbb{I}\!\left\{T_a^{\mathrm{fin}}\leq d_a,\;T_a^{\mathrm{fin}}\leq c\right\}.
+\end{equation}
+Here $N$ is the number of admitted alerts, including those completed late or still pending at the cutoff. Those alerts contribute zero. Unless stated otherwise, $R/N$ refers to the terminal measurement after the drain period.
+
+This quantity is computed from modeled competence and completion times; it is not an observed fraction of substantively correct investigations. We therefore report deadline compliance and modeled quality among completed alerts separately. Queue lengths, workload, and analyst utilization help explain the differences, but do not replace the primary measure. The organizational policies are evaluated without subtracting uncalibrated economic or supervisory costs from $R/N$.
