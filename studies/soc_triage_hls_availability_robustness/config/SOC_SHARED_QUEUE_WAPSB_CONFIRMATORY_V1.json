@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "study_id": "soc-shared-queue-wapsb-confirmatory-v1",
+  "source_commit": "301adf286bf88c94070b7e41312381a18c4bbaee",
+  "source_exploration_config": "SOC_SHARED_QUEUE_D1_P1_HLSB_EXPLORATION_V1.json",
+  "source_exploration_config_sha256": "b1811f3a226bf6504d872e572e627466864c712f83817f05247d31a5404dc539",
+  "seed_replicates": [
+    202612010001, 202612010002, 202612010003, 202612010004, 202612010005,
+    202612010006, 202612010007, 202612010008, 202612010009, 202612010010,
+    202612010011, 202612010012, 202612010013, 202612010014, 202612010015,
+    202612010016, 202612010017, 202612010018, 202612010019, 202612010020,
+    202612010021, 202612010022, 202612010023, 202612010024, 202612010025,
+    202612010026, 202612010027, 202612010028, 202612010029, 202612010030,
+    202612010031, 202612010032, 202612010033, 202612010034, 202612010035,
+    202612010036, 202612010037, 202612010038, 202612010039, 202612010040,
+    202612010041, 202612010042, 202612010043, 202612010044, 202612010045,
+    202612010046, 202612010047, 202612010048, 202612010049, 202612010050,
+    202612010051, 202612010052, 202612010053, 202612010054, 202612010055,
+    202612010056, 202612010057, 202612010058, 202612010059, 202612010060,
+    202612010061, 202612010062, 202612010063, 202612010064, 202612010065,
+    202612010066, 202612010067, 202612010068, 202612010069, 202612010070,
+    202612010071, 202612010072, 202612010073, 202612010074, 202612010075,
+    202612010076, 202612010077, 202612010078, 202612010079, 202612010080,
+    202612010081, 202612010082, 202612010083, 202612010084, 202612010085,
+    202612010086, 202612010087, 202612010088, 202612010089, 202612010090,
+    202612010091, 202612010092, 202612010093, 202612010094, 202612010095,
+    202612010096, 202612010097, 202612010098, 202612010099, 202612010100
+  ],
+  "admission_horizon_h": 168,
+  "evaluation_horizon_h": 336,
+  "base_arrival_rate_per_h": 9.019,
+  "profiles": [
+    {
+      "id": "pulse_4_5x_24h",
+      "segments": [
+        {"name": "baseline", "start_h": 0, "end_h": 36, "multiplier": 1.0},
+        {"name": "pulse", "start_h": 36, "end_h": 60, "multiplier": 4.5},
+        {"name": "recovery", "start_h": 60, "end_h": 168, "multiplier": 1.0}
+      ]
+    },
+    {
+      "id": "pulse_4x_48h",
+      "segments": [
+        {"name": "baseline", "start_h": 0, "end_h": 36, "multiplier": 1.0},
+        {"name": "pulse", "start_h": 36, "end_h": 84, "multiplier": 4.0},
+        {"name": "recovery", "start_h": 84, "end_h": 168, "multiplier": 1.0}
+      ]
+    }
+  ],
+  "classifiers": [
+    {"id": "standardized_lightgbm_apc_symmetric", "name": "LightGBM A+C", "pD": 0.8421, "pFA": 0.0450, "BA": 0.8986},
+    {"id": "standardized_lsensemble_apc_symmetric", "name": "LSEnsemble A+C", "pD": 0.8421, "pFA": 0.0743, "BA": 0.8839},
+    {"id": "standardized_bayesian_mlp_apc_symmetric", "name": "Bayesian MLP A+C", "pD": 0.7042, "pFA": 0.0154, "BA": 0.8444}
+  ],
+  "prevalence": {
+    "numerator": 19,
+    "denominator": 14449,
+    "value": 0.001314969894110319,
+    "interpretation": "experimental proxy for L2 need; not direct observed task requirement"
+  },
+  "policies": ["D1", "P1", "HLS-B"],
+  "organization": {
+    "scenario_id": "SOC_SHARED_QUEUE_JUNIOR_SENIOR_SOCTRA_V1",
+    "junior": 5,
+    "senior": 3,
+    "availability": "24x7",
+    "one_shared_queue": true,
+    "one_investigation_per_alert": true,
+    "junior_eligible_for": ["ordinary"],
+    "senior_eligible_for": ["ordinary", "specialized"]
+  },
+  "waps_pressure": {
+    "window_h": 4.0,
+    "high_threshold": 1.2,
+    "low_threshold": 1.05,
+    "capacity_per_h": 31.40222385540781,
+    "formula": "arrival_rate_observed_over_trailing_window / shared_lp_max_assignable_arrivals_per_h"
+  },
+  "primary_metric": {
+    "name": "R_over_N_shared",
+    "definition": "Sum over all admitted alerts of competence*(1-0.35*q) for those completed by both the absolute SLA deadline and evaluation cutoff; late and pending alerts contribute zero; divide by all admitted alerts.",
+    "quality_model": "unchanged",
+    "denominator": "all alerts admitted during [0,168h)"
+  },
+  "primary_contrast": {
+    "profile_id": "pulse_4_5x_24h",
+    "classifier_id": "standardized_lightgbm_apc_symmetric",
+    "contrasts": ["HLS-B-D1", "HLS-B-P1"],
+    "alternative": "each paired mean difference > 0",
+    "test": "one-sided paired t test on seed-level differences",
+    "alpha": 0.05,
+    "decision": "intersection-union: accept joint hypothesis only if both component null hypotheses are rejected at alpha=0.05"
+  },
+  "secondary_analysis": {
+    "hypotheses": "five remaining profile x classifier joint comparisons of HLS-B>D1 and HLS-B>P1",
+    "joint_p_value": "maximum of the two component one-sided paired t-test p-values",
+    "multiplicity": "Holm step-down over the five joint p-values at familywise alpha=0.05",
+    "confirmatory_claims": "only if Holm-adjusted joint p < 0.05"
+  },
+  "uncertainty": {
+    "paired_unit": "seed; all policies share the same marked trace and environmental realization within a profile x classifier block",
+    "confidence_intervals": "two-sided 95% paired t intervals",
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 9102026,
+    "bootstrap": "percentile interval; resample seed blocks with replacement and preserve policy, profile, classifier, phase, and outcome pairing"
+  },
+  "success_criteria": [
+    "all 100 seeds are absent as exact integer seeds in prior result artifacts",
+    "all policies receive identical traces within each seed x profile x classifier block",
+    "both primary one-sided paired contrasts have positive mean differences and p<0.05",
+    "all episode and organization invariants pass",
+    "no post-result change to this protocol or experimental configuration"
+  ],
+  "planned_episodes": 1800
+}

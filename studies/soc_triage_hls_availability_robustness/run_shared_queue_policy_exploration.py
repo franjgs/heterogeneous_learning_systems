@@ -358,20 +358,80 @@ def _run_episode(scenario, trace, profile, classifier, prevalence_id, prevalence
     for name, ids in group_ids.items():
         cohort_on_time = [scores_by_id[x]["quality"] for x in ids
                           if x in scores_by_id and scores_by_id[x]["timely"]]
+        cohort_wait = [episodes[x].start - alerts[x].arrival for x in ids
+                       if episodes[x].start is not None]
+        cohort_resolution = [episodes[x].completion - alerts[x].arrival for x in ids
+                             if episodes[x].completion is not None and
+                             episodes[x].completion <= horizon]
+        cohort_service = [episodes[x].completion - episodes[x].start for x in ids
+                          if episodes[x].completion is not None and
+                          episodes[x].completion <= horizon and episodes[x].start is not None]
+        cohort_completed_quality = [scores_by_id[x]["quality"] for x in ids
+                                    if x in scores_by_id and
+                                    episodes[x].completion is not None and
+                                    episodes[x].completion <= horizon]
         n = len(ids)
+        cohort_ontime_count = sum(episodes[x].completion is not None and
+                                  episodes[x].completion <= alerts[x].deadline and
+                                  episodes[x].completion <= horizon for x in ids)
+        cohort_late_count = sum(episodes[x].completion is not None and
+                                episodes[x].completion <= horizon and
+                                episodes[x].completion > alerts[x].deadline for x in ids)
+        cohort_pending_count = sum(episodes[x].completion is None or
+                                   episodes[x].completion > horizon for x in ids)
         cohort_results[name] = {
             "arrivals": n,
             "R_over_N_shared": sum(cohort_on_time) / n if n else 0.0,
-            "on_time_count": sum(episodes[x].completion is not None and
-                                 episodes[x].completion <= alerts[x].deadline and
-                                 episodes[x].completion <= horizon for x in ids),
-            "late_count": sum(episodes[x].completion is not None and
-                              episodes[x].completion <= horizon and
-                              episodes[x].completion > alerts[x].deadline for x in ids),
-            "pending_count": sum(episodes[x].completion is None or episodes[x].completion > horizon
-                                 for x in ids),
-            "mean_quality_among_completed": statistics.fmean(
-                scores_by_id[x]["quality"] for x in ids if x in scores_by_id) if any(x in scores_by_id for x in ids) else None,
+            "on_time_count": cohort_ontime_count,
+            "late_count": cohort_late_count,
+            "pending_count": cohort_pending_count,
+            "sla_fraction_on_time": cohort_ontime_count / n if n else 0.0,
+            "sla_fraction_late": cohort_late_count / n if n else 0.0,
+            "sla_fraction_pending": cohort_pending_count / n if n else 0.0,
+            "mean_quality_among_completed": statistics.fmean(cohort_completed_quality) if cohort_completed_quality else None,
+            "mean_quality_on_time": statistics.fmean(cohort_on_time) if cohort_on_time else None,
+            "wait_h": _quantiles(cohort_wait),
+            "resolution_h_completed": _quantiles(cohort_resolution),
+            "service_h_completed": _quantiles(cohort_service),
+        }
+    operational_phases = {}
+    for segment in profile["segments"]:
+        phase = segment["name"]
+        start_h, end_h = float(segment["start_h"]), float(segment["end_h"])
+        duration_h = end_h - start_h
+        phase_rows = [x for x in queue if start_h <= x["hour"] < end_h]
+        phase_work = Counter()
+        for alert_id, analyst_id, work_start, work_end in work_segments:
+            overlap = max(0.0, min(end_h, work_end) - max(start_h, work_start))
+            if overlap:
+                role = scenario.organization.role(analyst_id)
+                phase_work[(role, contexts[alert_id].research_type)] += overlap
+        phase_arrivals = [aid for aid in alerts if start_h <= alerts[aid].arrival < end_h]
+        phase_confusion = Counter("TP" if contexts[aid].need_l2 and contexts[aid].recommended_l2 else
+                                  "FN" if contexts[aid].need_l2 else
+                                  "FP" if contexts[aid].recommended_l2 else "TN"
+                                  for aid in phase_arrivals)
+        phase_senior_total = sum(phase_work[("senior", kind)] for kind in (ORDINARY, SPECIALIZED))
+        operational_phases[phase] = {
+            "start_h": start_h, "end_h": end_h,
+            "arrivals": len(phase_arrivals),
+            "confusion_counts": {k: phase_confusion.get(k, 0) for k in ("TP", "FP", "TN", "FN")},
+            "work_h_by_role_type": {f"{role}_{kind}": phase_work[(role, kind)]
+                                     for role in ("junior", "senior")
+                                     for kind in (ORDINARY, SPECIALIZED)},
+            "utilization_by_role": {
+                role: sum(phase_work[(role, kind)] for kind in (ORDINARY, SPECIALIZED)) /
+                (duration_h * sum(scenario.organization.role(r.analyst.analyst_id) == role
+                                  for r in scenario.organization.resources))
+                for role in ("junior", "senior")},
+            "senior_ordinary_work_fraction": phase_work[("senior", ORDINARY)] / phase_senior_total
+            if phase_senior_total else None,
+            "queue_max_length": max((x["max_queue"] for x in phase_rows), default=0),
+            "specialized_queue_max_length": max((x["max_specialized_queue"] for x in phase_rows), default=0),
+            "queue_active_hours": sum(x["max_queue"] > 0 for x in phase_rows),
+            "mean_hour_end_queue_length": statistics.fmean(x["end_queue"] for x in phase_rows)
+            if phase_rows else 0.0,
+            "queue_length_at_phase_end": phase_rows[-1]["end_queue"] if phase_rows else 0,
         }
     n = len(alerts)
     senior_work = sum(work_by_role_type[("senior", k)] for k in (ORDINARY, SPECIALIZED))
@@ -432,6 +492,7 @@ def _run_episode(scenario, trace, profile, classifier, prevalence_id, prevalence
         "specialized_blocking": queue["specialized_blocking"],
         "queue_hourly": queue["hourly"],
         "cohorts_by_demand_segment": cohort_results,
+        "operating_phases": operational_phases,
         "hlsb_modes": _mode_durations(native, horizon) if policy == "HLS-B" else None,
         "hlsb_switch_count": (len(native.switches) if hasattr(native, "switches") else
                               sum(x.switched for x in native.hlsa_history)),
@@ -528,7 +589,7 @@ def _backend_equivalence_smoke(base, config, capacity):
             "all_pass": all(all(x.values()) for x in checks.values())}
 
 
-def _paired_summary(episodes):
+def _paired_summary(episodes, t_critical=None):
     by_condition = defaultdict(dict)
     for item in episodes:
         s = item["summary"]
@@ -566,7 +627,8 @@ def _paired_summary(episodes):
                      for s in sorted(seed_rows)]
             mean = statistics.fmean(diffs)
             sd = statistics.stdev(diffs) if len(diffs) > 1 else 0.0
-            half = T_CRITICAL_DF4 * sd / (len(diffs) ** .5) if len(diffs) > 1 else 0.0
+            critical = T_CRITICAL_DF4 if t_critical is None else float(t_critical)
+            half = critical * sd / (len(diffs) ** .5) if len(diffs) > 1 else 0.0
             paired[contrast] = {"n_paired_seeds": len(diffs), "mean_difference": mean,
                                 "sd_difference": sd,
                                 "exploratory_t_95_ci": [mean - half, mean + half],
@@ -581,7 +643,8 @@ def _paired_summary(episodes):
     return summaries
 
 
-def run(config_path=CONFIG_PATH, output_path=OUTPUT_PATH):
+def run(config_path=CONFIG_PATH, output_path=OUTPUT_PATH, *, progress=True,
+        progress_every=1, t_critical=None):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     base = load_shared_scenario()
     base_capacity = assess_shared_capacity(base).maximum_arrivals_per_h
@@ -609,9 +672,12 @@ def run(config_path=CONFIG_PATH, output_path=OUTPUT_PATH):
         segments = _segments(profile, config["admission_horizon_h"])
         for seed in config["seed_replicates"]:
             completed = len(episodes)
-            print(f"[exploration] {completed}/{len(matrix) * len(config['seed_replicates']) * len(POLICIES)} "
-                  f"condition={profile_id} classifier={classifier['id']} "
-                  f"prevalence={prevalence_id} seed={seed}", flush=True)
+            seed_index = config["seed_replicates"].index(seed)
+            if progress and (seed_index % max(1, int(progress_every)) == 0 or
+                             seed_index + 1 == len(config["seed_replicates"])):
+                print(f"[exploration] {completed}/{len(matrix) * len(config['seed_replicates']) * len(POLICIES)} "
+                      f"condition={profile_id} classifier={classifier['id']} "
+                      f"prevalence={prevalence_id} seed={seed}", flush=True)
             scenario = _scenario_for(base, classifier, p_value, base_capacity)
             capacity_key = (classifier["id"], prevalence_id)
             if capacity_key not in capacity_cache:
@@ -631,7 +697,7 @@ def run(config_path=CONFIG_PATH, output_path=OUTPUT_PATH):
             pair_checks.append({"condition": per_policy[0]["summary"]["condition"],
                                 "seed": int(seed), "trace_sha256": hashes.pop(),
                                 "policies": list(POLICIES), "same_trace": True})
-    summaries = _paired_summary(episodes)
+    summaries = _paired_summary(episodes, t_critical=t_critical)
     backend_smoke = _backend_equivalence_smoke(base, config, base_capacity)
     result = {
         "study_id": config["study_id"], "policy_scope": list(POLICIES),
