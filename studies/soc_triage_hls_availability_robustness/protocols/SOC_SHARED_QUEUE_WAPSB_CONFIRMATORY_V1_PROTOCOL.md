@@ -42,8 +42,9 @@ Horizonte de admisión: 168 h. Horizonte de evaluación: 336 h.
 ## 2. Semillas, unidad experimental y emparejamiento
 
 Se ejecutan las semillas enteras `202612010001` a `202612010100`, ambas
-inclusive, n=100. Antes de ejecutarlas se comprobaron los artefactos JSON/JSON.GZ
-previos (56 archivos) por igualdad exacta: no existe ninguna colisión. Estas
+inclusive, n=100. Antes de ejecutarlas se comprobaron por igualdad exacta los
+artefactos JSON/JSON.GZ previos del directorio de resultados de SOCTRA-HLS;
+el manifiesto conserva el inventario y no hubo ninguna colisión. Estas
 semillas tampoco coinciden con las cinco de la exploración exploratoria
 (2026112901–2026112905).
 

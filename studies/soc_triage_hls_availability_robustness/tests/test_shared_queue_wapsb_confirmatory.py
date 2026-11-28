@@ -5,7 +5,8 @@ import numpy as np
 import pytest
 
 from studies.soc_triage_hls_availability_robustness.run_shared_queue_wapsb_confirmatory import (
-    _holm, _paired_stats, _runtime_config,
+    POLICIES, _holm, _paired_stats, _pairing_is_complete, _runtime_config,
+    _verify_seed_independence,
 )
 
 
@@ -31,6 +32,23 @@ def test_runtime_adapter_preserves_exact_confirmatory_design():
         "pulse_4_5x_24h", "pulse_4x_48h"]
     assert runtime["hlsb_pressure_normalization"]["shared_capacity_lp_reference_per_h"] == 31.40222385540781
     assert runtime["primary_metric"] == CONFIG["primary_metric"]
+
+
+def test_exact_seed_audit_scans_prior_results_without_collisions():
+    audit = _verify_seed_independence(CONFIG["seed_replicates"])
+    assert len(audit["result_artifacts_scanned"]) >= 5
+    assert audit["exact_collisions"] == []
+
+
+def test_pairing_validator_checks_seed_blocks_and_all_policies():
+    seeds = [11, 12]
+    complete = {"condition": {
+        11: {policy: {} for policy in POLICIES},
+        12: {policy: {} for policy in POLICIES},
+    }}
+    assert _pairing_is_complete(complete, seeds)
+    incomplete = {"condition": {11: {policy: {} for policy in POLICIES}}}
+    assert not _pairing_is_complete(incomplete, seeds)
 
 
 def test_holm_stepdown_is_monotone_and_paired_bootstrap_uses_seed_differences():

@@ -64,16 +64,21 @@ def _visit_seed_values(value, targets, found):
 def _verify_seed_independence(seeds):
     targets = set(map(int, seeds))
     found, scanned = set(), []
-    result_dir = HERE / "results"
     excluded = {OUTPUT_PATH.resolve(), ANALYSIS_PATH.resolve(), MANIFEST_PATH.resolve()}
-    for path in sorted((*result_dir.rglob("*.json"), *result_dir.rglob("*.json.gz"))):
+    studies_root = HERE.parent
+    result_dirs = sorted(p for p in studies_root.rglob("results") if p.is_dir())
+    result_paths = []
+    for result_dir in result_dirs:
+        result_paths.extend(result_dir.rglob("*.json"))
+        result_paths.extend(result_dir.rglob("*.json.gz"))
+    for path in sorted(set(result_paths)):
         if path.resolve() in excluded:
             continue
         try:
             opener = gzip.open if path.name.endswith(".gz") else open
             with opener(path, "rt", encoding="utf-8") as stream:
                 _visit_seed_values(json.load(stream), targets, found)
-            scanned.append(str(path.relative_to(HERE)))
+            scanned.append(str(path.relative_to(studies_root)))
         except (json.JSONDecodeError, UnicodeDecodeError):
             continue
     if found:
@@ -167,6 +172,14 @@ def _episode_map(episodes):
         s = row["summary"]
         conditions[s["condition"]].setdefault(int(s["seed"]), {})[s["policy"]] = s
     return conditions
+
+
+def _pairing_is_complete(conditions, seeds):
+    expected_seeds = set(map(int, seeds))
+    return bool(conditions) and all(
+        set(seed_rows) == expected_seeds and
+        all(set(policy_rows) == set(POLICIES) for policy_rows in seed_rows.values())
+        for seed_rows in conditions.values())
 
 
 def analyze(result, config):
@@ -375,8 +388,9 @@ def run():
         raise AssertionError("episode invariants or trace pairing failed")
     if not result["method"]["backend_equivalence_smoke"]["all_pass"]:
         raise AssertionError("continuous/calendar backend equivalence smoke failed")
-    if not all(len(per_seed) == 3 and set(per_seed) == set(POLICIES)
-               for per_seed in _episode_map(result["episodes"]).values()):
+    episode_map = _episode_map(result["episodes"])
+    if len(episode_map) != len(config["profiles"]) * len(config["classifiers"]) or \
+            not _pairing_is_complete(episode_map, config["seed_replicates"]):
         raise AssertionError("policy pairing is incomplete")
 
     result["config"] = config
