@@ -6,6 +6,7 @@ from hashlib import sha256
 import gzip
 import json
 from pathlib import Path
+import shutil
 import statistics
 import sys
 import tempfile
@@ -145,11 +146,12 @@ def _paired_stats(differences, comparator_mean, bootstrap_indices):
     bootstrap_ci = np.quantile(bootstrap_means, [.025, .975]).tolist()
     return {
         "n_paired_seeds": n, "mean_difference": mean, "sd_difference": sd,
-        "paired_t_statistic": float(t_stat), "one_sided_p_value": p_one_sided,
+        "paired_t_statistic": float(t_stat) if t_stat is not None else None,
+        "one_sided_p_value": p_one_sided,
         "two_sided_t_95_ci": ci,
         "relative_effect_percent_of_comparator_mean":
             (100 * mean / comparator_mean) if comparator_mean else None,
-        "cohen_dz_paired": float(cohen_dz),
+        "cohen_dz_paired": float(cohen_dz) if cohen_dz is not None else None,
         "paired_seed_differences": x.tolist(),
         "bootstrap_percentile_95_ci": bootstrap_ci,
     }
@@ -375,11 +377,11 @@ def run():
 
     runtime_config = _runtime_config(config)
     t_critical = float(stats.t.ppf(.975, len(config["seed_replicates"]) - 1))
-    with tempfile.TemporaryDirectory(prefix="soctra_hls_confirmatory_") as temp_dir:
-        temp_result = Path(temp_dir) / "runtime_result.json"
-        result = exploration.run(config_path=_write_runtime_config(runtime_config, temp_dir),
-                                 output_path=temp_result, progress=True,
-                                 progress_every=10, t_critical=t_critical)
+    temp_dir = Path(tempfile.mkdtemp(prefix="soctra_hls_confirmatory_"))
+    temp_result = temp_dir / "runtime_result.json"
+    result = exploration.run(config_path=_write_runtime_config(runtime_config, temp_dir),
+                             output_path=temp_result, progress=True,
+                             progress_every=10, t_critical=t_critical)
     expected = len(config["profiles"]) * len(config["classifiers"]) * \
         len(config["policies"]) * len(config["seed_replicates"])
     if len(result["episodes"]) != expected:
@@ -433,6 +435,7 @@ def run():
                       "manifest": str(MANIFEST_PATH), "episodes": expected,
                       "primary_decision": manifest["primary_decision"],
                       "result_sha256": manifest["result_sha256"]}, indent=2))
+    shutil.rmtree(temp_dir)
     return manifest
 
 
