@@ -399,7 +399,7 @@ def _run_episode(scenario, trace, profile, classifier, prevalence_id, prevalence
         phase = segment["name"]
         start_h, end_h = float(segment["start_h"]), float(segment["end_h"])
         duration_h = end_h - start_h
-        phase_rows = [x for x in queue if start_h <= x["hour"] < end_h]
+        phase_rows = [x for x in queue["hourly"] if start_h <= x["hour"] < end_h]
         phase_work = Counter()
         for alert_id, analyst_id, work_start, work_end in work_segments:
             overlap = max(0.0, min(end_h, work_end) - max(start_h, work_start))
