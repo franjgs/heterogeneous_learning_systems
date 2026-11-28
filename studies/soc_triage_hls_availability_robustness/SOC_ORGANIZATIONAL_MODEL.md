@@ -1689,3 +1689,187 @@ incumplimientos en estas réplicas y 3,0× explora el borde de SLA; 3,5× funcio
 como sobrecarga sostenida. El pulso permite examinar acumulación y drenaje. Son
 casos diagnósticos candidatos, no parámetros calibrados ni una selección de
 política.
+
+## 24. Exploración emparejada D1/P1/WAPS en cola compartida con triaje SOCTRA
+
+### 24.1 Pregunta y diseño
+
+Esta exploración compara exclusivamente la organización activa de cola única
+con cinco junior, tres senior y cobertura 24x7. Cada alerta recibe una sola
+investigación terminal; junior son elegibles solo para investigación ordinaria,
+senior para ambas. No se alteraron los motores de D1, P1 o HLS-B/WAPS, la
+competencia, velocidad, esfuerzo, servicio, severidad, deadlines ni plantilla.
+No se comparan resultados de la organización de dos equipos del modelo viejo.
+
+Se ejecutaron **39 condiciones y 585 episodios**: cinco semillas
+(2026112901–2026112905), tres políticas por semilla y traza. La prevalencia
+empírica proxy de necesidad especializada es 570/156.981 = **0,3631 %**; también
+se exploraron 2 % y 5 % sintéticos. El proxy es la etiqueta escalada
+estandarizada y no una observación directa del trabajo requerido para cada
+alerta. Los tres puntos de operación del triaje fueron constantes durante cada
+episodio: LightGBM A+C (sensibilidad 0,8421; FPR 0,0450), LSEnsemble A+C
+(0,8421; 0,0743) y Bayesian MLP A+C (0,7042; 0,0154).
+
+El núcleo emparejado de prevalencia empírica usa 1×, 2,5×, 3×, 3,5×, y pulsos
+de 4× durante 12 h y 48 h y de 4,5× durante 24 h. Para 2 % y 5 % se usaron
+1×, 3,5× y pulso 4,5×/24 h. Se mantienen 168 h de admisión y 336 h de
+evaluación. Una secuencia de Poisson marcada y sus marcas exógenas se acoplan
+por semilla; D1, P1 y HLS-B reciben exactamente la misma traza en cada
+condición. Se usa un intervalo t bilateral del 95 % sobre las diferencias
+emparejadas por semilla (n=5, df=4), sin ajuste por comparaciones múltiples;
+por tanto los intervalos son exploratorios.
+
+Se excluyó 4,5× estacionario tras un piloto: con D1 sin modificar, el coste
+de su ordenación crecía de forma impracticable junto con una cola que crece
+durante toda la admisión. Se conserva el régimen sostenido de 3,5×, además de
+pulsos de mayor intensidad con recuperación explícita. No se omite esta
+restricción computacional de la exploración.
+
+El indicador primario `R_over_N_shared` divide por todas las alertas admitidas
+la suma de `competence × (1 − 0,35 × q)` de las investigaciones completadas
+antes del deadline absoluto y del corte de evaluación; una alerta tardía o
+pendiente aporta cero. Es una calidad esperada sintética multiplicada por
+finalización puntual. No es `S_plus` del modelo viejo ni exactitud humana
+observada. SLA, calidad entre completadas, espera, resolución, utilización,
+trabajo senior por modalidad, pendientes y transiciones se conservan además
+como métricas separadas.
+
+### 24.2 Presión y respuesta de WAPS
+
+El valor legado `capacity_per_h=15` no representa la capacidad del pool
+compartido. Se normalizó la presión como **tasa de llegadas observada en la
+ventana móvil de 4 h / capacidad máxima asignable por LP**, que para la
+organización de referencia y mezcla de rutas empírica es **31,4022 alertas/h**.
+El umbral de entrada P1 implica 37,6827/h (1,20×); la salida a D1 es
+32,9723/h (1,05×). Se conservan la ventana y ambos umbrales de histéresis: no
+se ajustó la sensibilidad temporal del controlador.
+
+Con LightGBM y prevalencia empírica, HLS-B permaneció en P1 durante una media
+de 2,2 h de las 336 h de evaluación (0,7 %) para el pulso 4×/12 h; 27,4 h
+(8,1 %) en 4×/48 h; y 19,1 h (5,7 %) en 4,5×/24 h. Promedió respectivamente
+2,0, 6,8 y 2,8 cambios de modo. En 3,5× estacionario cambió cuatro veces, pero
+solo acumuló 5,0 h en P1 (1,5 %). Las entradas a P1 se producen después de que
+la tasa trailing supere el umbral y la vuelta a D1 después de caer bajo el
+umbral inferior; se registran tiempo, modo, presión, ocupación y pendientes
+por transición en los resultados.
+
+Como 4× equivale a 36,076/h, su media nominal queda por debajo de la entrada
+37,683/h. La conmutación durante pulsos 4× se debe a que la ventana Poisson de
+4 h fluctúa alrededor de la tasa nominal y cruza el umbral; el pulso 4,5× lo
+supera nominalmente. HLS-B no mide directamente la cola: la cola y las
+pendientes pueden acumularse antes de conmutar. Esta es una propiedad y
+limitación observada del disparador de presión empleado, no una razón para
+cambiar retrospectivamente sus umbrales.
+
+### 24.3 Complementariedad y resultado colectivo
+
+En los perfiles estacionarios de prevalencia empírica, D1 superó a P1 en
+`R_over_N_shared` con los tres clasificadores a 1×, 2,5× y 3×. A 3,5× las
+diferencias D1−P1 fueron pequeñas e inciertas entre semillas. Los pulsos
+separan los regímenes: en LightGBM, durante el pulso 4×/48 h, P1−D1 fue
+**+0,0449** (IC95 % [+0,0296; +0,0602]); durante la recuperación fue
+**−0,0468** (IC95 % [−0,0536; −0,0400]). En 4,5×/24 h, los contrastes fueron
+**+0,0783** en el pulso y **−0,0480** en recuperación (ambos intervalos
+excluyen cero). Así se observa la complementariedad temporal D1/P1 prevista
+en H1: P1 es mejor durante la sobrecarga breve/intensa y D1 recupera ventaja
+cuando baja la demanda.
+
+Resumen LightGBM, prevalencia empírica; medias sobre cinco semillas:
+
+| Perfil | Política | R/N | SLA puntual | Espera media / p90 (h) | Cola máxima |
+|---|---|---:|---:|---:|---:|
+| 2,5× | D1 | 0,6821 | 100,0 % | 0,024 / 0,081 | 10,4 |
+| 2,5× | P1 | 0,6691 | 100,0 % | 0,028 / 0,086 | 11,8 |
+| 2,5× | HLS-B | 0,6821 | 100,0 % | 0,024 / 0,081 | 10,4 |
+| 3,0× | D1 | 0,6852 | 100,0 % | 0,085 / 0,207 | 19,6 |
+| 3,0× | P1 | 0,6762 | 100,0 % | 0,104 / 0,268 | 23,6 |
+| 3,0× | HLS-B | 0,6852 | 100,0 % | 0,085 / 0,207 | 19,6 |
+| 3,5× | D1 | 0,6078 | 86,5 % | 2,191 / 8,252 | 138,6 |
+| 3,5× | P1 | 0,6035 | 88,6 % | 3,228 / 10,091 | 192,4 |
+| 3,5× | HLS-B | 0,6131 | 87,4 % | 2,217 / 8,281 | 139,6 |
+| Pulso 4×/12 h | D1 | 0,6806 | 99,7 % | 0,158 / 0,179 | 44,8 |
+| Pulso 4×/12 h | P1 | 0,6419 | 100,0 % | 0,213 / 0,189 | 57,6 |
+| Pulso 4×/12 h | HLS-B | 0,6812 | 99,9 % | 0,168 / 0,271 | 48,4 |
+| Pulso 4×/48 h | D1 | 0,5152 | 74,2 % | 2,455 / 10,662 | 244,6 |
+| Pulso 4×/48 h | P1 | 0,5247 | 79,5 % | 2,795 / 10,873 | 267,6 |
+| Pulso 4×/48 h | HLS-B | 0,5411 | 78,8 % | 2,649 / 10,697 | 260,8 |
+| Pulso 4,5×/24 h | D1 | 0,5915 | 85,8 % | 1,563 / 4,460 | 223,2 |
+| Pulso 4,5×/24 h | P1 | 0,5975 | 91,6 % | 1,774 / 9,145 | 235,0 |
+| Pulso 4,5×/24 h | HLS-B | 0,6256 | 91,4 % | 1,707 / 8,014 | 233,8 |
+
+En el pulso 4×/48 h, HLS-B superó en rendimiento colectivo a D1 y P1 con los
+tres clasificadores: HLS-B−D1 fue +0,0252 a +0,0259 (todos los IC95 % por
+encima de cero) y HLS-B−P1 +0,0164 a +0,0198 (todos por encima de cero). En
+4,5×/24 h, HLS-B−D1 fue +0,0306 a +0,0341 y HLS-B−P1 +0,0267 a +0,0284,
+también con los tres intervalos por encima de cero. Las magnitudes equivalen
+a aproximadamente **1,6–3,4 puntos porcentuales** del indicador colectivo.
+En 4×/12 h, en cambio, HLS-B prácticamente empató con D1 y no aprovechó una
+ventaja consistente: el episodio fue demasiado corto para que la señal de
+presión genere una adaptación sostenida. La señal a favor de HLS-B, por
+tanto, depende de que el régimen favorable a P1 dure lo suficiente y de que
+haya recuperación favorable a D1; no es una superioridad universal.
+
+La ventaja agregada de los pulsos largos es coherente con las diferencias de
+fase: HLS-B emplea P1 durante el incremento y la sobrecarga, y regresa a D1
+durante la recuperación. El rendimiento global pondera por alertas admitidas,
+por lo que las llegadas concentradas en el pulso tienen más peso que las horas
+de recuperación de menor volumen. En el pulso 4×/48 h HLS-B aún tuvo 21,2 %
+de resoluciones tardías en promedio; la adaptación mejora la fracción puntual
+frente a D1, pero no evita la congestión ni hace factible todo SLA.
+
+### 24.4 Sensibilidad y falsas alarmas del triaje
+
+LightGBM y LSEnsemble tienen igual sensibilidad modelada, por lo que su
+contraste aísla principalmente FPR. A prevalencia empírica, el aumento de FPR
+de 4,50 % a 7,43 % elevó la recomendación especializada media en 1× de 4,7 %
+a 7,5 % y los falsos positivos observados de 69,6 a 111,8 por traza semanal
+media. Bajo HLS-B, el trabajo senior especializado subió de 15,6 a 25,1 h y
+la fracción de trabajo senior ordinario bajó de 89,5 % a 83,7 %. Pese a ese
+desplazamiento, el SLA puntual en 1× fue 100 % en ambos; R/N fue 0,680 y
+0,682, respectivamente. Los FPs consumen elegibilidad senior como tareas
+especializadas sin equivaler a necesidad real; no se interpreta su duración
+como trabajo L2 observado.
+
+Bayesian MLP combina menor sensibilidad y menor FPR; su efecto no permite
+atribuir una diferencia a uno solo de esos parámetros. En el proxy empírico
+escaso, las realizaciones contienen alrededor de 1–2 verdaderas necesidades
+por traza y no estiman bien el efecto de sensibilidad. Los escenarios de 2 %
+y 5 % elevan TP, FN, la fracción especialista y el trabajo senior, haciendo
+visible esa interacción; siguen siendo prevalencias sintéticas. Al 5 %, las
+recomendaciones especializadas aproximadas esperadas son 5,0 % con MLP, 8,5 %
+con LightGBM y 11,3 % con LSEnsemble. En el pulso 4,5×/24 h y prevalencia 5 %,
+HLS-B mantuvo diferencias emparejadas positivas frente a D1 (+0,031 a +0,034)
+y P1 (+0,026 a +0,029) en los tres puntos de operación. Estos resultados
+indican robustez exploratoria del beneficio adaptativo bajo mayor necesidad,
+no una prevalencia calibrada.
+
+### 24.5 Validaciones, artefactos y alcance
+
+Las 585 ejecuciones pasan las verificaciones de investigación única, cola
+compartida, elegibilidad junior/senior, ausencia de solapamiento individual,
+consistencia de SLA, equilibrio entre estados y utilización, y trazas idénticas
+entre políticas. El smoke test también encontró equivalencia registro a
+registro entre motor continuo y calendario para asignaciones, SLA, utilización,
+esperas/servicio/resolución y transiciones HLS-B. El validador informa
+`validation_all_pass=true`. No se cambió D1, P1, el motor de ejecución ni la
+histéresis.
+
+Configuración versionada: `config/SOC_SHARED_QUEUE_D1_P1_HLSB_EXPLORATION_V1.json`.
+Runner y resultados por episodio, semilla, presión y transición:
+`run_shared_queue_policy_exploration.py` y
+`results/SOC_SHARED_QUEUE_D1_P1_HLSB_EXPLORATION_V1.json`. Regeneración:
+
+```sh
+python studies/soc_triage_hls_availability_robustness/run_shared_queue_policy_exploration.py
+```
+
+El punto de capacidad y la presión son sintéticos, igual que q, las
+velocidades, calidad proxy, deadlines y demanda por encima de SOCTRA. La
+prevalencia de etiqueta escalada estandarizada se usa como proxy de necesidad
+L2, el sistema tiene cobertura 24x7 idealizada y no modela investigación
+humana observada. Los intervalos t con cinco semillas son amplios cuando la
+cola varía mucho y no corrigen multiplicidad: estos resultados identifican
+perfiles candidatos, no prueban generalización. El perfil confirmatorio
+posterior debe fijarse antes de nuevas semillas independientes; candidatos
+prioritarios son pulsos 4×/48 h y 4,5×/24 h con recuperación, incluyendo los
+tres puntos de triaje para probar el efecto de FPR/sensibilidad.

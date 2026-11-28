@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "study_id": "soc-shared-queue-d1-p1-hlsb-soctra-exploration-v1",
+  "scope": "New shared-queue junior/senior CONOPS only; no cross-generation comparison.",
+  "reference_shared_config": "SOC_SHARED_QUEUE_JUNIOR_SENIOR_SOCTRA_V1.json",
+  "seed_replicates": [2026112901, 2026112902, 2026112903, 2026112904, 2026112905],
+  "admission_horizon_h": 168,
+  "evaluation_horizon_h": 336,
+  "base_arrival_rate_per_h": 9.019,
+  "policies": ["D1", "P1", "HLS-B"],
+  "classifiers": [
+    {"id":"standardized_lightgbm_apc_symmetric","name":"LightGBM A+C","pD":0.8421,"pFA":0.0450,"BA":0.8986},
+    {"id":"standardized_lsensemble_apc_symmetric","name":"LSEnsemble A+C","pD":0.8421,"pFA":0.0743,"BA":0.8839},
+    {"id":"standardized_bayesian_mlp_apc_symmetric","name":"Bayesian MLP A+C","pD":0.7042,"pFA":0.0154,"BA":0.8444}
+  ],
+  "prevalence_scenarios": [
+    {"id":"empirical_proxy_19_14449","value":0.001314969894110319,"status":"empirical standardized label prevalence used only as need proxy"},
+    {"id":"synthetic_2pct","value":0.02,"status":"synthetic sensitivity condition"},
+    {"id":"synthetic_5pct","value":0.05,"status":"synthetic sensitivity condition"}
+  ],
+  "demand_profiles": [
+    {"id":"steady_1x","segments":[{"name":"steady","start_h":0,"end_h":168,"multiplier":1.0}]},
+    {"id":"steady_2_5x","segments":[{"name":"steady","start_h":0,"end_h":168,"multiplier":2.5}]},
+    {"id":"steady_3x","segments":[{"name":"steady","start_h":0,"end_h":168,"multiplier":3.0}]},
+    {"id":"steady_3_5x","segments":[{"name":"steady","start_h":0,"end_h":168,"multiplier":3.5}]},
+    {"id":"pulse_4x_12h","segments":[{"name":"baseline","start_h":0,"end_h":36,"multiplier":1.0},{"name":"pulse","start_h":36,"end_h":48,"multiplier":4.0},{"name":"recovery","start_h":48,"end_h":168,"multiplier":1.0}]},
+    {"id":"pulse_4x_24h","segments":[{"name":"baseline","start_h":0,"end_h":36,"multiplier":1.0},{"name":"pulse","start_h":36,"end_h":60,"multiplier":4.0},{"name":"recovery","start_h":60,"end_h":168,"multiplier":1.0}]},
+    {"id":"pulse_4x_48h","segments":[{"name":"baseline","start_h":0,"end_h":36,"multiplier":1.0},{"name":"pulse","start_h":36,"end_h":84,"multiplier":4.0},{"name":"recovery","start_h":84,"end_h":168,"multiplier":1.0}]},
+    {"id":"pulse_4_5x_24h","segments":[{"name":"baseline","start_h":0,"end_h":36,"multiplier":1.0},{"name":"pulse","start_h":36,"end_h":60,"multiplier":4.5},{"name":"recovery","start_h":60,"end_h":168,"multiplier":1.0}]}
+  ],
+  "design": {
+    "full_factorial_prevalence_id":"empirical_proxy_19_14449",
+    "full_factorial_profiles":["steady_1x","steady_2_5x","steady_3x","steady_3_5x","pulse_4x_12h","pulse_4x_48h","pulse_4_5x_24h"],
+    "higher_prevalence_ids":["synthetic_2pct","synthetic_5pct"],
+    "higher_prevalence_profiles":["steady_1x","steady_3_5x","pulse_4_5x_24h"],
+    "replications_per_condition":5,
+    "paired_common_random_numbers":"One highest-intensity marked stream per seed/prevalence/classifier; policies consume the exact same transformed alert trace and environmental marks. Common uniforms are preserved across classifier operating points.",
+    "excluded_profile_rationale":"A 4.5x stationary profile was removed after a pilot showed the unchanged D1 candidate ranking becomes computationally intractable as its overloaded queue grows. Sustained overload remains represented at 3.5x and 4.5x is tested as a finite pulse, consistent with the bounded exploratory scope.",
+    "exploratory_only":true
+  },
+  "primary_metric": {
+    "name":"R_over_N_shared",
+    "definition":"For each admitted alert, expected correctness proxy Q=assigned_competence*(1-0.35*q) if it completed by both the evaluation cutoff and its absolute deadline, else zero; sum Q divided by all admitted alerts N. N includes late, pending and on-time alerts.",
+    "interpretation":"Collective expected timely-correct-resolution fraction under the existing synthetic quality proxy; not SOCTRA S_plus and not observed human accuracy."
+  },
+  "hlsb_pressure_normalization": {
+    "source_capacity_per_h":15.0,
+    "shared_capacity_lp_reference_per_h":31.40222385540781,
+    "formula":"pressure = observed arrivals in trailing 4 h / (4 h * shared_capacity_lp_reference_per_h); equivalent to trailing arrival rate / shared LP max arrivals per hour.",
+    "window_h":4.0,
+    "low_threshold":1.05,
+    "high_threshold":1.2,
+    "thresholds_unchanged":true,
+    "reason":"Replace the legacy 15 alerts/h normalization (sum of former L1/L2 reference inputs) with the LP maximum assignable throughput of this one shared roster under the empirical-prevalence LightGBM reference route mix. Keep the four-hour window and hysteresis thresholds unchanged."
+  }
+}
