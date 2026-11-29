@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "study_id": "soctra_hls_metric_sensitivity_exploratory_v1",
+  "source_commit": "6e300bd11cc860a70d79ec08a1229c5407fe4938",
+  "confirmatory_config_sha256": "82360f54bf51b28c2ef6409ff263e8bfe2cce0aa44c9e0a40c3e172f10ddd999",
+  "confirmatory_results_sha256": "fdc01761c4de9b0c4fda1354c0c9894236b9621cc3d73885f2705a816e4cfd16",
+  "seeds": {"start": 202612010001, "end_inclusive": 202612010100, "count_per_condition": 100},
+  "conditions": {"count": 6, "profiles": ["pulse_4_5x_24h", "pulse_4x_48h"], "classifiers": ["LightGBM A+C", "LSEnsemble A+C", "Bayesian MLP A+C"], "policies": ["D1", "P1", "HLS-B"]},
+  "expected_episodes": 1800,
+  "primary_metric": "R_over_N_shared",
+  "lambda": [0, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0],
+  "gamma": [0, 0.175, 0.35, 0.5],
+  "bootstrap": {"resamples": 10000, "seed": 53020261129, "unit": "paired seed block", "method": "percentile interval for crossing roots; retain and count undefined and out-of-[0,1] roots"},
+  "paired_confidence_intervals": {"confidence": 0.95, "method": "two-sided paired t interval", "unit": "seed within condition", "multiplicity_adjustment": "none; exploratory pointwise intervals"},
+  "replay_tolerances": {"absolute": 1e-10, "relative": 1e-10}
+}
