@@ -1,0 +1,723 @@
+% ============================================================================
+% refs.bib -- SOCTRA / HLS / Electronics (MDPI)
+% MASTER BIBLIOGRAPHY (one authoritative source; updated 2026-11-21)
+% ============================================================================
+% HOW TO MAINTAIN:
+%  1. Add every new reference ONCE to the appropriate numbered subject section.
+%  2. Preserve the existing citation keys: they are already used in the LaTeX.
+%  3. Prefer journal/publisher DOI, volume, issue and pages or article number.
+%  4. Keep publication titles protected with braces for proper nouns / acronyms.
+%  5. Cite with \cite{key} and include ONLY \bibliography{refs} in main.tex.
+%  6. Do not recreate refs_extra.bib; it has been merged into this master.
+%  7. Keys identify references, NOT necessarily publication year (e.g., Cerda19).
+% Entries: 45. The 3 entries in refs_extra.bib were duplicated in the paste.
+% Original source has been preserved in the supplied text attachment.
+% ============================================================================
+
+% ======================================================================
+% 01 | SOC context and alert fatigue
+% ======================================================================
+
+@techreport{Vectra23,
+  author      = {{Sapio Research}},
+  title       = {{2023 State of Threat Detection: The Defenders' Dilemma}},
+  institution = {Vectra AI},
+  year        = {2023},
+  note        = {Global survey report of SOC analysts. Available at:
+                 \url{https://www.vectra.ai/resources/2023-state-of-threat-detection}}
+}
+
+@ARTICLE{Vielberth20,
+  author={Vielberth, Manfred and Böhm, Fabian and Fichtinger, Ines and Pernul, Günther},
+  journal={IEEE Access}, 
+  title={Security Operations Center: A Systematic Study and Open Challenges}, 
+  year={2020},
+  volume={8},
+  pages={227756-227779},
+  doi={10.1109/ACCESS.2020.3045514}}
+
+@article{Tariq25,
+author = {Tariq, Shahroz and Baruwal Chhetri, Mohan and Nepal, Surya and Paris, Cecile},
+title = {Alert Fatigue in Security Operations Centres: Research Challenges and Opportunities},
+year = {2025},
+issue_date = {September 2025},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {57},
+number = {9},
+issn = {0360-0300},
+doi = {10.1145/3723158},
+journal = {ACM Comput. Surv.},
+month = {April},
+articleno = {224},
+numpages = {38}
+}
+
+@techreport{kearney2023combating,
+  author      = {Kearney, Paul and Abdelsamea, Mohammed and Schmoor, Xavier and Shah, Fayyaz and Vickers, Ian},
+  title       = {Combating Alert Fatigue in the Security Operations Centre},
+  institution = {SSRN},
+  year        = {2023},
+  month       = nov,
+  type        = {Preprint},
+  doi         = {10.2139/ssrn.4633965},
+  url = {https://ssrn.com/abstract=4633965}
+}
+
+% ======================================================================
+% 02 | AI-assisted triage, human--AI collaboration and work organization
+% ======================================================================
+
+
+% ----------------------------------------------------------------------
+% 02.1 | Human--AI collaboration and decision support
+% ----------------------------------------------------------------------
+
+@inproceedings{Lai2021,
+  author    = {Lai, Vivian and Chen, Chacha and Smith-Renner, Alison
+               and Liao, Q. Vera and Tan, Chenhao},
+  title     = {Towards a Science of Human-{AI} Decision Making:
+               An Overview of Design Space in Empirical
+               Human-Subject Studies},
+  booktitle = {Proceedings of the 2023 ACM Conference on
+               Fairness, Accountability, and Transparency},
+  pages     = {1369--1385},
+  publisher = {ACM},
+  year      = {2023},
+  doi       = {10.1145/3593013.3594087}
+}
+
+@article{Fugener2025,
+  author  = {F{\"u}gener, Andreas and Walzner, Dominik D.
+             and Gupta, Alok},
+  title   = {Roles of Artificial Intelligence in Collaboration
+             with Humans: Automation, Augmentation, and
+             the Future of Work},
+  journal = {Management Science},
+  volume  = {72},
+  number  = {1},
+  pages   = {538--557},
+  year    = {2026},
+  doi     = {10.1287/mnsc.2024.05684}
+}
+
+@article{Alves2024,
+  author  = {Alves, Jean Vieira and Leit{\~a}o, Diogo
+             and Jesus, S{\'e}rgio and Sampaio, Marco O. P.
+             and Li{\'e}bana, Javier and Saleiro, Pedro
+             and Figueiredo, M{\'a}rio A. T. and Bizarro, Pedro},
+  title   = {Cost-Sensitive Learning to Defer to Multiple
+             Experts with Workload Constraints},
+  journal = {Transactions on Machine Learning Research},
+  year    = {2024},
+  url     = {https://mlanthology.org/tmlr/2024/alves2024tmlr-costsensitive/}
+}
+
+@article{Wu22,
+  author  = {Wu, Xingjiao and Xiao, Luwei and Sun, Yixuan
+             and Zhang, Junhang and Ma, Tianlong and He, Liang},
+  title   = {A Survey of Human-in-the-Loop for Machine Learning},
+  journal = {Future Generation Computer Systems},
+  volume  = {135},
+  pages   = {364--381},
+  year    = {2022},
+  doi     = {10.1016/j.future.2022.05.014}
+}
+
+
+% ----------------------------------------------------------------------
+% 02.2 | SOC alert classification, prioritization and context
+% ----------------------------------------------------------------------
+
+@inproceedings{Bierma16,
+  author    = {Bierma, Michael and Doak, J D Justin E.
+               and Hudson, Corey},
+  title     = {Learning to Rank for Alert Triage},
+  booktitle = {2016 IEEE Symposium on Technologies for
+               Homeland Security (HST)},
+  pages     = {1--5},
+  year      = {2016},
+  doi       = {10.1109/THS.2016.7568907}
+}
+
+@misc{Gelman23,
+  author        = {Gelman, Ben and Taoufiq, Salma
+                   and V{\"o}r{\"o}s, Tam{\'a}s
+                   and Berlin, Konstantin},
+  title         = {That Escalated Quickly: An {ML} Framework
+                   for Alert Prioritization},
+  year          = {2023},
+  eprint        = {2302.06648},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  url           = {https://arxiv.org/abs/2302.06648}
+}
+
+@misc{Turcotte25,
+  author        = {Turcotte, Melissa and Labr{\`e}che, Fran{\c{c}}ois
+                   and Paquette, Serge-Olivier},
+  title         = {Automated Alert Classification and Triage
+                   ({AACT}): An Intelligent System for the
+                   Prioritisation of Cybersecurity Alerts},
+  year          = {2025},
+  eprint        = {2505.09843},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  url           = {https://arxiv.org/abs/2505.09843}
+}
+
+@article{Liu22,
+  author  = {Liu, Jia and Zhang, Runzi and Liu, Wenmao
+             and Zhang, Yinghua and Gu, Dujuan and Tong, Mingkai
+             and Wang, Xingkai and Xue, Jianxin and Wang, Huanran},
+  title   = {{Context2Vector}: Accelerating Security Event
+             Triage via Context Representation Learning},
+  journal = {Information and Software Technology},
+  volume  = {146},
+  pages   = {106856},
+  year    = {2022},
+  doi     = {10.1016/j.infsof.2022.106856}
+}
+
+@inproceedings{Ede22,
+  author    = {van Ede, Thijs and Aghakhani, Hojjat and Spahn, Noah
+               and Bortolameotti, Riccardo and Cova, Marco
+               and Continella, Andrea and van Steen, Maarten
+               and Peter, Andreas and Kruegel, Christopher
+               and Vigna, Giovanni},
+  title     = {{DEEPCASE}: Semi-Supervised Contextual Analysis
+               of Security Events},
+  booktitle = {2022 IEEE Symposium on Security and Privacy (SP)},
+  pages     = {522--539},
+  year      = {2022},
+  doi       = {10.1109/SP46214.2022.9833671}
+}
+
+@article{Wang24,
+  author  = {Wang, Xiaoyu and Yang, Xiaobo and Liang, Xueping
+             and Zhang, Xiu and Zhang, Wei and Gong, Xiaorui},
+  title   = {Combating Alert Fatigue with {AlertPro}:
+             Context-Aware Alert Prioritization Using
+             Reinforcement Learning for Multi-Step Attack Detection},
+  journal = {Computers \& Security},
+  volume  = {137},
+  pages   = {103583},
+  year    = {2024},
+  doi     = {10.1016/j.cose.2023.103583}
+}
+
+@misc{Singh25,
+  author        = {Singh, Ronal and Baruwal Chhetri, Mohan
+                   and Nepal, Surya and Paris, Cecile},
+  title         = {{ContextBuddy}: {AI}-Enhanced Contextual
+                   Insights for Security Alert Investigation
+                   (Applied to Intrusion Detection)},
+  year          = {2025},
+  eprint        = {2506.09365},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  url           = {https://arxiv.org/abs/2506.09365}
+}
+
+@article{Ndichu23,
+  author  = {Ndichu, Samuel and Ban, Tao and Takahashi, Takeshi
+             and Inoue, Daisuke},
+  title   = {{AI}-Assisted Security Alert Data Analysis
+             with Imbalanced Learning Methods},
+  journal = {Applied Sciences},
+  volume  = {13},
+  number  = {3},
+  pages   = {1977},
+  year    = {2023},
+  doi     = {10.3390/app13031977}
+}
+
+@inproceedings{Lazaro2026SOCTRA,
+  author    = {L{\'a}zaro, Marcelino
+               and {\'A}lvarez-P{\'e}rez, Lorena
+               and Gonz{\'a}lez-Serrano, Francisco-Javier
+               and Guti{\'e}rrez-L{\'o}pez, Aitor
+               and {\'A}lvarez-Aldana, Jos{\'e}-Luis
+               and Gil-L{\'o}pez, Marta
+               and Izquierdo-N{\'u}{\~n}ez, Andr{\'e}s
+               and Montero-Santos, Jairo},
+  title     = {{AI}-Driven Alert Triage in Security Operations
+               Centers: Imbalanced Learning with
+               Human-in-the-Loop Contextual Bias Modeling},
+  booktitle = {Artificial Intelligence Applications and Innovations},
+  series    = {IFIP Advances in Information and Communication Technology},
+  volume    = {794},
+  pages     = {150--164},
+  year      = {2027},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-032-30805-4_11},
+  note      = {First published online 16 July 2026}
+}
+
+
+% ----------------------------------------------------------------------
+% 02.3 | Human factors, automation and SOC analyst organization
+% ----------------------------------------------------------------------
+
+@article{Baruwal24,
+  author  = {Baruwal Chhetri, Mohan and Tariq, Shahroz
+             and Singh, Ronal and Jalalvand, Fateneh
+             and Paris, Cecile and Nepal, Surya},
+  title   = {Towards Human-{AI} Teaming to Mitigate Alert
+             Fatigue in Security Operations Centres},
+  journal = {ACM Transactions on Internet Technology},
+  volume  = {24},
+  number  = {3},
+  pages   = {12:1--22},
+  year    = {2024},
+  doi     = {10.1145/3670009}
+}
+
+@article{Tilbury24,
+  author  = {Tilbury, Jack and Flowerday, Stephen},
+  title   = {Automation Bias and Complacency in
+             Security Operation Centers},
+  journal = {Computers},
+  volume  = {13},
+  number  = {7},
+  pages   = {165},
+  year    = {2024},
+  doi     = {10.3390/computers13070165}
+}
+
+@misc{Mohsin25,
+  author        = {Mohsin, Ahmad and Janicke, Helge
+                   and Ibrahim, Ahmed and Sarker, Iqbal H.
+                   and Camtepe, Seyit},
+  title         = {A Unified Framework for Human {AI}
+                   Collaboration in Security Operations
+                   Centers with Trusted Autonomy},
+  year          = {2025},
+  eprint        = {2505.23397},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  doi           = {10.48550/arXiv.2505.23397},
+  url           = {https://arxiv.org/abs/2505.23397}
+}
+
+@article{Jalalvand2026Defer,
+  author  = {Jalalvand, Fatemeh and Baruwal Chhetri, Mohan
+             and Nepal, Surya and Paris, C{\'e}cile},
+  title   = {Adaptive Alert Prioritisation in Security
+             Operations Centres via Learning to Defer
+             with Human Feedback},
+  journal = {Information Sciences},
+  volume  = {760},
+  pages   = {124128},
+  year    = {2026},
+  doi     = {10.1016/j.ins.2026.124128}
+}
+
+@article{Agyepong2023Analyst,
+  author  = {Agyepong, Enoch and Cherdantseva, Yulia
+             and Reinecke, Philipp and Burnap, Pete},
+  title   = {A Systematic Method for Measuring the Performance
+             of a Cyber Security Operations Centre Analyst},
+  journal = {Computers \& Security},
+  volume  = {124},
+  pages   = {102959},
+  year    = {2023},
+  doi     = {10.1016/j.cose.2022.102959}
+}
+
+
+% ----------------------------------------------------------------------
+% 02.4 | Financial fraud detection and AML investigation
+% ----------------------------------------------------------------------
+
+@article{Nesvijevskaia2021Fraud,
+  author  = {Nesvijevskaia, Anna and Ouillade, Sophie
+             and Guilmin, Pauline and Zucker, Jean-Daniel},
+  title   = {The Accuracy versus Interpretability Trade-off
+             in Fraud Detection Model},
+  journal = {Data \& Policy},
+  volume  = {3},
+  year    = {2021},
+  doi     = {10.1017/dap.2021.3}
+}
+
+@article{Halford2025AML,
+  author  = {Halford, Eric and Gibson, Ian
+             and Newfield, Mark and Dhanwala, Mufazzal},
+  title   = {Developing a Scoring Model for Managing
+             Money Laundering Transactions Using Machine Learning},
+  journal = {Journal of Money Laundering Control},
+  volume  = {28},
+  number  = {7},
+  pages   = {30--49},
+  year    = {2025},
+  doi     = {10.1108/JMLC-09-2024-0152}
+}
+
+
+% ----------------------------------------------------------------------
+% 02.5 | Healthcare: alert fatigue, triage and queueing
+% ----------------------------------------------------------------------
+
+@article{Ancker2017,
+  author  = {Ancker, Jessica S. and Edwards, Alison
+             and Nosal, Sarah and Hauser, Diane
+             and Mauer, Elizabeth and Kaushal, Rainu},
+  title   = {Effects of Workload, Work Complexity,
+             and Repeated Alerts on Alert Fatigue in a
+             Clinical Decision Support System},
+  journal = {BMC Medical Informatics and Decision Making},
+  volume  = {17},
+  pages   = {36},
+  year    = {2017},
+  doi     = {10.1186/s12911-017-0430-8}
+}
+
+@article{Baltruschat2021Radiology,
+  author  = {Baltruschat, Ivo and Steinmeister, Leonhard
+             and Nickisch, Hannes and Saalbach, Axel
+             and Grass, Michael and Adam, Gerhard
+             and Knopp, Tobias and Ittrich, Harald},
+  title   = {Smart Chest X-ray Worklist Prioritization
+             Using Artificial Intelligence:
+             A Clinical Workflow Simulation},
+  journal = {European Radiology},
+  volume  = {31},
+  pages   = {3837--3845},
+  year    = {2021},
+  doi     = {10.1007/s00330-020-07480-7}
+}
+
+@article{Thompson2024Queueing,
+  author  = {Thompson, Yee Lam Elim and Levine, Gary M.
+             and Chen, Weijie and Sahiner, Berkman
+             and Li, Qin and Petrick, Nicholas
+             and Delfino, Jana G. and Lago, Miguel A.
+             and Cao, Qian and Samuelson, Frank W.},
+  title   = {Applying Queueing Theory to Evaluate
+             Wait-Time-Savings of Triage Algorithms},
+  journal = {Queueing Systems},
+  volume  = {108},
+  number  = {3--4},
+  pages   = {579--610},
+  year    = {2024},
+  doi     = {10.1007/s11134-024-09927-w}
+}
+
+@inproceedings{Baruah2026Radiology,
+  author    = {Baruah, Tirthajit and Rathore, Punit},
+  title     = {Translating Classifier Scores into Clinical Impact:
+               Calibrated Risk and Queueing Simulation for
+               {AI}-Assisted Radiology Worklist Triage},
+  booktitle = {Proceedings of the Second AAAI Bridge Program
+               on AI for Medicine and Healthcare},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {317},
+  pages     = {60--66},
+  publisher = {PMLR},
+  year      = {2026},
+  url       = {https://proceedings.mlr.press/v317/baruah26a.html}
+}
+
+% ======================================================================
+% 03 | Data preprocessing and representations
+% ======================================================================
+
+@article{kotsiantis2006data,
+  author  = {Kotsiantis, Sotiris B. and Kanellopoulos, Dimitris and Pintelas, Panayiotis E.},
+  title   = {Data Preprocessing for Supervised Learning},
+  journal = {International Journal of Computer Science},
+  year    = {2006},
+  volume  = {1},
+  number  = {2},
+  pages   = {111--117},
+  url     = {https://www.researchgate.net/publication/228084519_Data_Preprocessing_for_Supervised_Learning}
+}
+
+@book{garcia2015data,
+  author    = {García, Salvador and Luengo, Julián and Herrera, Francisco},
+  title     = {Data Preprocessing in Data Mining},
+  year      = {2015},
+  publisher = {Springer},
+  address   = {Cham, Switzerland},
+  series    = {Intelligent Systems Reference Library},
+  volume    = {72},
+  doi       = {10.1007/978-3-319-10247-4}
+}
+
+@article{Cerda19,
+  author  = {Cerda, Patricio and Varoquaux, Ga{\"e}l},
+  title   = {Encoding High-Cardinality String Categorical Variables},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  year    = {2022},
+  volume  = {34},
+  number  = {3},
+  pages   = {1164--1176},
+  doi     = {10.1109/TKDE.2020.2992529}
+}
+
+@misc{tfhubkaggle,
+  author       = {{Google Research}},
+  title        = {Universal Sentence Encoder (Multilingual) -- TensorFlow Hub Model},
+  year         = {2024},
+  howpublished = {\url{https://www.kaggle.com/models/google/universal-sentence-encoder/tensorFlow2/multilingual/2}},
+  note         = {Model access date: 2026-04-29}
+}
+
+@misc{cer2018use,
+      title         = {Universal Sentence Encoder},  
+      author        = {Daniel Cer and
+                  Yinfei Yang and
+                  Sheng{-}yi Kong and
+                  Nan Hua and
+                  Nicole Limtiaco and
+                  Rhomni St. John and
+                  Noah Constant and
+                  Mario Guajardo{-}Cespedes and
+                  Steve Yuan and
+                  Chris Tar and
+                  Yun{-}Hsuan Sung and
+                  Brian Strope and
+                  Ray Kurzweil},
+      year          = {2018},                
+      eprint        = {1803.11175},
+      archivePrefix = {arXiv},
+      primaryClass = {cs.CL},
+      doi = {10.48550/arXiv.1803.11175},
+      url = {http://arxiv.org/abs/1803.11175},
+}
+
+@misc{swiveltfhubkaggle,
+  author       = {{Google Research}},
+  title        = {GNEWS-SWIVEL20 Text Embedding Model (TensorFlow Hub)},
+  year         = {2024},
+  howpublished = {\url{https://www.kaggle.com/models/google/gnews-swivel/TensorFlow2/tf2-preview-20dim-with-oov/1}},
+  note         = {Model access date: 2026-04-29}
+}
+
+@misc{shazeer2016swivel,
+    title  = {Swivel: Improving Embeddings by Noticing What's Missing},
+    author = {Noam Shazeer and Ryan Doherty and Colin Evans and Chris Waterson},
+    year   = {2016},
+    eprint        = {1602.02215},
+    archivePrefix = {arXiv},
+    primaryClass  = {cs.CL},
+    doi ={10.48550/arXiv.1602.02215},
+    url = {http://arxiv.org/abs/1602.02215},
+}
+
+@inproceedings{BERT19,
+    title = "{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    author = "Devlin, Jacob  and
+      Chang, Ming-Wei  and
+      Lee, Kenton  and
+      Toutanova, Kristina",
+    editor = "Burstein, Jill  and
+      Doran, Christy  and
+      Solorio, Thamar",
+    booktitle = "Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+    month = jun,
+    year = "2019",
+    address = "Minneapolis, Minnesota",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/N19-1423/",
+    doi = "10.18653/v1/N19-1423",
+    pages = "4171--4186"
+}
+
+
+% ======================================================================
+% 04 | Imbalance, decision costs and evaluation
+% ======================================================================
+
+@article{he2009learning,
+  author  = {He, Haibo and Garcia, Edward A.},
+  title   = {Learning from Imbalanced Data},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  year    = {2009},
+  volume  = {21},
+  number  = {9},
+  pages   = {1263--1284},
+  month   = {September},
+  doi     = {10.1109/TKDE.2008.239}
+}
+
+@incollection{Ling10,
+  author    = {Ling, Charles X. and Sheng, Victor S.},
+  title     = {Cost-Sensitive Learning and the Class Imbalance Problem},
+  booktitle = {Encyclopedia of Machine Learning},
+  editor    = {Sammut, Claude and Webb, Geoffrey I.},
+  publisher = {Springer},
+  address   = {Boston, MA},
+  year      = {2010},
+  pages     = {231--235}
+}
+
+@inproceedings{menon2021longtail,
+  author    = {Menon, Aditya K. and Jayasumana, Sadeep and Rawat, Ankit S. and Jain, Himanshu and Veit, Andreas and Kumar, Sanjiv},
+  title     = {Long-Tail Learning via Logit Adjustment},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2021},
+  doi       = {10.48550/arXiv.2007.07314},
+  url       = {https://openreview.net/forum?id=3M7I9N2U4Q},
+  note      = {Spotlight presentation}
+}
+
+@article{bradley1997roc,
+  author  = {Bradley, Andrew P.},
+  title   = {The Use of the Area Under the {ROC} Curve in the Evaluation of Machine Learning Algorithms},
+  journal = {Pattern Recognition},
+  year    = {1997},
+  volume  = {30},
+  number  = {7},
+  pages   = {1145--1159},
+  doi     = {10.1016/S0031-3203(96)00142-2}
+}
+
+@book{wickens2021engineering,
+  author    = {Wickens, Christopher D. and Helton, William S. and Hollands, Justin G. and Banbury, Simon},
+  title     = {Engineering Psychology and Human Performance},
+  edition   = {5},
+  year      = {2021},
+  publisher = {Routledge},
+  address   = {New York, NY},
+  doi       = {10.4324/9780429402634}
+}
+
+
+% ======================================================================
+% 05 | Classification algorithms and ensembles
+% ======================================================================
+
+@article{Cox58,
+  title = {The Regression Analysis of Binary Sequences (with Discussion)},
+  volume = {20},
+  journal = {Journal of the Royal Statistical Society, Series B (Statistical Methodology)},
+  author = {Cox, David R.},
+  year = {1958},
+  keywords = {logistic-model,logistic-regression},
+  pages = {215-242}
+}
+
+@InProceedings{Dietterich00,
+author="Dietterich, Thomas G.",
+title="Ensemble Methods in Machine Learning",
+booktitle="Multiple Classifier Systems",
+year="2000",
+publisher="Springer Berlin Heidelberg",
+address="Berlin, Heidelberg",
+pages="1--15",
+isbn="978-3-540-45014-6"
+}
+
+@article{breiman2001random,
+  author  = {Breiman, Leo},
+  title   = {Random Forests},
+  journal = {Machine Learning},
+  year    = {2001},
+  volume  = {45},
+  number  = {1},
+  pages   = {5--32},
+  doi     = {10.1023/A:1010933404324}
+}
+
+@article{fisher2019all,
+  author  = {Fisher, Aaron and Rudin, Cynthia and Dominici, Francesca},
+  title   = {All Models are Wrong, but Many are Useful: Learning a Variable's Importance by Studying an Entire Class of Prediction Models Simultaneously},
+  journal = {Journal of Machine Learning Research},
+  year    = {2019},
+  volume  = {20},
+  number  = {177},
+  pages   = {1--81},
+  url     = {http://jmlr.org/papers/v20/18-760.html}
+}
+
+@inproceedings{ke2017lightgbm,
+  author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+  booktitle = {Advances in Neural Information Processing Systems 30 ({NeurIPS})},
+  year      = {2017},
+  pages     = {3146--3154},
+  doi       = {10.5555/3294996.3295074},
+  url = {https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf}
+}
+
+@inproceedings{chen2016xgboost,
+  author    = {Chen, Tianqi and Guestrin, Carlos},
+  title     = {{XGBoost}: A Scalable Tree Boosting System},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  year      = {2016},
+  pages     = {785--794},
+  address   = {San Francisco, CA, USA},
+  publisher = {ACM},
+  doi       = {10.1145/2939672.2939785},
+  note      = {ISBN 978-1-4503-4232-2}
+}
+
+@article{lazaro2018bayes,
+  author  = {Lázaro, Marcelino and Hayes, Monson H. and Figueiras-Vidal, Aníbal R.},
+  title   = {Training Neural Network Classifiers Through {Bayes} Risk Minimization Applying Unidimensional {Parzen} Windows},
+  journal = {Pattern Recognition},
+  year    = {2018},
+  volume  = {77},
+  pages   = {204--215},
+  doi     = {10.1016/j.patcog.2017.12.018}
+}
+
+@article{gutierrez2023optimum,
+  title   = {Optimum Bayesian thresholds for rebalanced classification problems using class-switching ensembles},
+  author  = {Guti{\'e}rrez-L{\'o}pez, Aitor and Gonz{\'a}lez-Serrano, Francisco-Javier and Figueiras-Vidal, An{\'i}bal R.},
+  journal = {Pattern Recognition},
+  volume  = {135},
+  pages   = {109158},
+  year    = {2023},
+  doi     = {10.1016/j.patcog.2022.109158}
+}
+
+@article{gutierrez2020symmetric,
+  title   = {Asymmetric label switching resists binary imbalance},
+  author  = {Guti{\'e}rrez-L{\'o}pez, Aitor and Gonz{\'a}lez-Serrano, Francisco-Javier and Figueiras-Vidal, An{\'i}bal R.},
+  journal = {Information Fusion},
+  volume  = {60},
+  pages   = {20--24},
+  year    = {2020},
+  doi     = {10.1016/j.inffus.2020.02.004}
+}
+
+
+% ======================================================================
+% 06 | Heterogeneous organization and service systems
+% ======================================================================
+
+@article{ChenDongShi2020,
+  author = {Chen, Jinsheng and Dong, Jing and Shi, Pengyi},
+  title = {A Survey on Skill-Based Routing with Applications to Service Operations Management},
+  journal = {Queueing Systems}, volume = {96}, pages = {53--82}, year = {2020},
+  doi = {10.1007/s11134-020-09669-5}
+}
+
+@article{HyytiaRighter2016,
+  author = {Hyyti{\"a}, Esa and Righter, Rhonda},
+  title = {Routing Jobs with Deadlines to Heterogeneous Parallel Servers},
+  journal = {Operations Research Letters}, volume = {44}, number = {4}, pages = {507--513}, year = {2016},
+  doi = {10.1016/j.orl.2016.05.009}
+}
+
+@article{Chan2016Hysteresis,
+  author = {Chan, Carri W. and Armony, Mor and Bambos, Nicholas},
+  title = {Maximum Weight Matching with Hysteresis in Overloaded Queues with Setups},
+  journal = {Queueing Systems}, volume = {82}, number = {3}, pages = {315--351}, year = {2016},
+  doi = {10.1007/s11134-015-9468-4}
+}
+
+@article{Shah2018CSOC,
+  author  = {Shah, Ankit and Ganesan, Rajesh and Jajodia, Sushil and Cam, Hasan},
+  title   = {Dynamic Optimization of the Level of Operational Effectiveness of a {CSOC} Under Adverse Conditions},
+  journal = {ACM Transactions on Intelligent Systems and Technology},
+  year    = {2018},
+  volume  = {9},
+  number  = {5},
+  pages   = {51:1--51:20},
+  doi     = {10.1145/3173457}
+}
+

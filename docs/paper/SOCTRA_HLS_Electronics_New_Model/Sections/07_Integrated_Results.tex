@@ -1,0 +1,145 @@
+\section{Confirmatory and Supplementary Results}\label{sec:integrated_results}
+
+\subsection{Primary test and effect estimates}\label{subsec:primary-results}
+The preregistered intersection-union test was positive in the primary condition: LightGBM A+C under the 4.5-fold, 24 h pulse. HLS-B exceeded D1 by 0.03094 in seed-level $R/N$ (paired 95\% $t$ CI [0.02910, 0.03277], one-sided $p=4.36\times10^{-56}$; relative to D1 mean, +5.29\%). HLS-B exceeded P1 by 0.02677 (95\% CI [0.02602, 0.02751], one-sided $p=4.86\times10^{-87}$; relative to P1 mean, +4.55\%). Both required component differences were positive and both null hypotheses were rejected at $\alpha=0.05$; the joint p-value is their maximum, $4.36\times10^{-56}$.
+
+\begin{table}[ht]
+\caption{Mean $R/N$ across 100 paired seeds per profile-classifier condition. Higher values indicate a higher synthetic quality-and-punctuality composite under the specified model.}
+\label{tab:rn-means}
+\centering
+\begin{tabular}{llrrr}\toprule
+Pulse profile & SOCTRA classifier & D1 & P1 & HLS-B\\\midrule
+4.5-fold / 24 h & LightGBM A+C & 0.5844 & 0.5886 & \textbf{0.6153}\\
+4.5-fold / 24 h & LSEnsemble A+C & 0.5848 & 0.5902 & \textbf{0.6161}\\
+4.5-fold / 24 h & Bayesian MLP A+C & 0.5841 & 0.5873 & \textbf{0.6145}\\
+4-fold / 48 h & LightGBM A+C & 0.5161 & 0.5225 & \textbf{0.5421}\\
+4-fold / 48 h & LSEnsemble A+C & 0.5172 & 0.5231 & \textbf{0.5417}\\
+4-fold / 48 h & Bayesian MLP A+C & 0.5171 & 0.5214 & \textbf{0.5420}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{soctra_hls_confirmatory_primary.pdf}
+\caption{LightGBM A+C outcomes by policy for the two confirmatory pulse profiles. The left panel shows mean synthetic $R/N$; the right panel shows raw on-time SLA. Points are means across 100 seed blocks and error bars are marginal 95\% $t$ intervals across seeds. These marginal intervals are descriptive; confirmatory policy comparisons use paired seed-level differences reported in Section~\ref{subsec:primary-results} for the primary condition and Table~\ref{tab:secondary-contrasts} for the secondary conditions. Exact means for all classifiers are in Tables~\ref{tab:rn-means} and~\ref{tab:sla-means}.}
+\label{fig:primary-outcomes}
+\end{figure}
+
+\subsection{Raw SLA and resolution status}\label{subsec:sla-results}
+P1 had the highest raw SLA rate in all six profile-classifier cells. In the primary LightGBM cell, P1's 90.23\% rate exceeded HLS-B's 90.07\% by 0.16 percentage points. In the 4-fold, 48 h LightGBM cell, P1's 79.20\% exceeded HLS-B's 78.93\% by 0.27 points. The distinction is not contradictory: $R/N$ includes the modeled competence-and-difficulty term as well as timeliness; raw SLA counts punctual completion only. HLS-B's confirmatory superiority is specific to $R/N$.
+
+\begin{table}[ht]
+\caption{Raw SLA rate across 100 paired seeds per cell. SLA is the share of all admitted alerts completed by both their absolute deadline and the evaluation cutoff.}
+\label{tab:sla-means}
+\centering
+\begin{tabular}{llrrr}\toprule
+Pulse profile & SOCTRA classifier & D1 (\%) & P1 (\%) & HLS-B (\%)\\\midrule
+4.5-fold / 24 h & LightGBM A+C & 84.67 & \textbf{90.23} & 90.07\\
+4.5-fold / 24 h & LSEnsemble A+C & 84.65 & \textbf{90.25} & 90.06\\
+4.5-fold / 24 h & Bayesian MLP A+C & 84.70 & \textbf{90.26} & 90.05\\
+4-fold / 48 h & LightGBM A+C & 74.29 & \textbf{79.20} & 78.93\\
+4-fold / 48 h & LSEnsemble A+C & 74.43 & \textbf{79.14} & 78.83\\
+4-fold / 48 h & Bayesian MLP A+C & 74.47 & \textbf{79.16} & 78.97\\\bottomrule
+\end{tabular}
+\end{table}
+
+There were no investigations pending at the 336 h cutoff across the 1,800 episodes. Thus all non-punctual cases in the reported global SLA fraction were late completions rather than unresolved cases censored at cutoff. The drain horizon resolves work that arrived by hour 168 but does not change the original deadline classification.
+
+\subsection{Secondary confirmatory comparisons}\label{subsec:secondary-results}
+HLS-B also had the largest mean $R/N$ in the five secondary cells. All five joint comparisons survived Holm adjustment. Table~\ref{tab:secondary-contrasts} reports the paired mean differences and component p-values. The confidence intervals are two-sided paired $t$ intervals; the Holm-adjusted values refer to the joint secondary hypothesis, not to each component separately. Paired 10,000-resample bootstrap intervals also excluded zero for all 12 HLS-B versus comparator component differences.
+
+\begin{table}[ht]
+\caption{Secondary paired contrasts. $\Delta_D=R/N$(HLS-B)$-R/N$(D1), and $\Delta_P=R/N$(HLS-B)$-R/N$(P1). Each p-value is one-sided; joint p is the maximum component p and was Holm-adjusted across the five secondary cells.}
+\label{tab:secondary-contrasts}
+\centering\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llp{.25\textwidth}rp{.25\textwidth}rr}\toprule
+Profile & Classifier & $\Delta_D$ [95\% CI] & $p_D$ & $\Delta_P$ [95\% CI] & $p_P$ & Holm $p$\\\midrule
+4.5-fold/24 h & LSEnsemble & +.03125 [.02947,.03303] & $9.73\!\times\!10^{-58}$ & +.02593 [.02529,.02658] & $7.65\!\times\!10^{-92}$ & $4.87\!\times\!10^{-57}$\\
+4.5-fold/24 h & Bayesian MLP & +.03038 [.02854,.03222] & $3.44\!\times\!10^{-55}$ & +.02719 [.02651,.02786] & $4.54\!\times\!10^{-92}$ & $1.38\!\times\!10^{-54}$\\
+4-fold/48 h & LightGBM & +.02604 [.02442,.02767] & $4.29\!\times\!10^{-54}$ & +.01963 [.01765,.02161] & $2.93\!\times\!10^{-36}$ & $5.86\!\times\!10^{-36}$\\
+4-fold/48 h & LSEnsemble & +.02451 [.02268,.02635] & $4.85\!\times\!10^{-47}$ & +.01862 [.01670,.02054] & $1.75\!\times\!10^{-35}$ & $1.75\!\times\!10^{-35}$\\
+4-fold/48 h & Bayesian MLP & +.02493 [.02321,.02664] & $3.35\!\times\!10^{-50}$ & +.02065 [.01874,.02256] & $2.46\!\times\!10^{-39}$ & $7.39\!\times\!10^{-39}$\\\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The five adjusted results are consistent in direction despite differences in classifier false-alarm and detection rates. They corroborate the primary conclusion within the declared design. They do not establish that HLS-B will win at arbitrary staffing levels, severity mixtures, arrival rates, time-of-day patterns, or operating points.
+
+\subsection{Complementarity across baseline, pulse, and recovery}\label{subsec:phase-results}
+The adaptive result is mechanistically consistent with phase complementarity. Table~\ref{tab:phase-rn} groups LightGBM arrivals by their arrival phase and reports mean cohort $R/N$ and raw on-time share. D1 and HLS-B tie during baseline; P1 is stronger during the overload pulse; and D1 recovers an advantage in the lower-rate recovery cohort. HLS-B preserves P1-like behavior during pressure while returning toward D1-like performance outside the pulse.
+
+\begin{table}[ht]
+\caption{LightGBM A+C phase-cohort outcomes (mean across 100 seeds). Cohorts are classified by arrival phase; SLA is the cohort share completed by deadline.}
+\label{tab:phase-rn}
+\centering\small
+\begin{tabular}{llrrr}\toprule
+Profile & Arrival cohort & D1 $R/N$ & P1 $R/N$ & HLS-B $R/N$\\\midrule
+4.5-fold/24 h & Baseline & .6799 & .6307 & .6799\\
+ & Pulse & .4694 & .5419 & .5438\\
+ & Recovery & .6683 & .6221 & .6663\\
+4-fold/48 h & Baseline & .6799 & .6307 & .6799\\
+ & Pulse & .4252 & .4659 & .4688\\
+ & Recovery & .6540 & .6061 & .6510\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{soctra_hls_phase_complementarity.pdf}
+\caption{Phase-cohort $R/N$ under LightGBM A+C. The pulse favors P1-like deadline ordering, while baseline and recovery favor D1-like selection. HLS-B combines these modes; it does not dominate both policies in every phase.}
+\label{fig:phase-complementarity}
+\end{figure}
+
+For the 4.5-fold pulse, P1$-$D1 was +0.0725 (95\% paired CI [+0.0677,+0.0773]) for pulse arrivals and $-0.0462$ ([$-0.0469,-0.0455$]) for recovery arrivals. HLS-B$-$D1 was +0.0744 ([+0.0701,+0.0786]) during the pulse and $-0.0020$ ([$-0.0025,-0.0015$]) during recovery. For the 4-fold pulse, P1$-$D1 was +0.0407 ([+0.0368,+0.0446]) during the pulse and $-0.0479$ ([$-0.0487,-0.0472$]) during recovery; HLS-B$-$D1 was +0.0437 ([+0.0410,+0.0463]) and $-0.0030$ ([$-0.0037,-0.0024$]), respectively. These paired phase contrasts show where the composite advantage originates; they are not separate confirmatory hypothesis families.
+
+HLS-B's primary-profile mean queue maximum was approximately 243 alerts in the pulse and system utilization approached 99.6\%. It averaged 2.18 mode switches and spent 20.9 h in P1 mode over the 336 h evaluation. In the four-fold, 48 h profile it averaged 6.14 switches and 26.9 h in P1 mode. The trailing rate fluctuates; a policy-mode change can occur within a nominal pulse, and the queue may remain elevated after new arrivals return to baseline. These episode-level mechanisms are consistent with, but do not alone prove, the policy complementarity explanation.
+
+\subsection{SOCTRA operating point and senior work}\label{subsec:senior-results}
+In the primary profile, mean LightGBM confusion counts per seed were approximately TP 2.7, FP 101.4, TN 2,162.6, and FN 0.4. HLS-B's mean senior work was 200.1 h on ordinary cases and 22.8 h on specialized cases over the evaluation horizon. With the same sensitivity but LSEnsemble's higher false-alarm rate, HLS-B processed approximately 188.7 h of senior ordinary work and 37.1 h of senior specialized work. Under Bayesian MLP, it processed about 212.1 h ordinary and 8.3 h specialized. These hours sum disjoint kinds of service from the same senior pool.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{soctra_hls_senior_workload.pdf}
+\caption{HLS-B senior analyst work by type in LightGBM A+C episodes over the 336 h evaluation horizon. Ordinary and specialist assignments share the same three senior analysts.}
+\label{fig:senior-workload}
+\end{figure}
+
+The LightGBM--LSEnsemble comparison holds detection rate constant and increases false-positive routing, making it informative about the modeled work mix. In the primary profile, the increase corresponds to roughly 66 additional FP recommendations per trace of about 2,250 alerts and approximately 14.3 additional senior specialized-work hours under HLS-B, alongside a decrease in senior ordinary-work hours. Yet the global SLA and $R/N$ remain close between these two classifier settings. This illustrates that queue workload, work type, and the composite endpoint do not move in a one-to-one fashion. The MLP comparison changes both detection and false alarms; it cannot identify an isolated FPR effect.
+
+\subsection{Confirmatory integrity and scope of evidence}\label{subsec:confirmatory-integrity}
+All preregistered simulation validation checks passed, including shared-trace identity across the three policies within blocks, single assignment, eligibility, non-overlapping analyst service, deadline accounting, outcome balance, and reproducibility. The primary condition and secondary comparisons use only the 100 previously uncollided seeds in the confirmatory protocol. The inferential unit remains the paired seed block.
+
+The confirmation establishes the modeled result for these two overload pulses, one synthetic eight-person team, three operating points, the automatic-acceptance assumption, and the declared $R/N$ formula. It does not compare individual predictions on the source alert records, estimate human investigative correctness, validate staff times, or test the policy under a real organization's calendar. Raw SLA continues to favor P1 in each observed condition, a finding that remains material when interpreting the experiment.
+
+\subsection{Supplementary load response and pulse operating regimes}\label{subsec:load-regime-results}
+The separate V3 sensitivity shows how the result changes with sustained and transient demand; it does not alter the preregistered tests. Figure~\ref{fig:stationary-load-response} shows that D1 and HLS-B have nearly identical mean $R/N$ through three times baseline load, while P1 is lower. At 3.5-fold stationary demand ($\rho=1.005$), just above the LP capacity reference, mean $R/N$ falls for all three policies: 0.5664 for D1, 0.5561 for P1, and 0.5715 for HLS-B. The paired HLS-B contrasts are +0.00506 versus D1 (95\% CI [0.00314, 0.00697]) and +0.01538 versus P1 ([0.00572, 0.02505]). The HLS-B--P1 mean contrast is distribution-sensitive: it is positive in 51/100 seed blocks and its paired median is +0.00402. The mean interval is pointwise and exploratory, not a universal advantage. P1 has the highest raw SLA at this load (81.62\%, versus 81.53\% for HLS-B and 80.61\% for D1).
+
+Figure~\ref{fig:pulse-operating-regimes} and Table~\ref{tab:regime-leaders} summarize the 20 transient cells by mean $R/N$ leader. Nine cells tie D1 and HLS-B; in nine others HLS-B has the largest mean, and in two D1 does. HLS-B's mean is separated from both alternatives by pointwise paired intervals in seven cells: 3.5-fold/24 h, 4-fold/8--24 h, and 4.5-fold/8--24 h. No multiplicity adjustment was made over these 20 cells, so the map describes the tested grid and does not establish a familywise-confirmed regime boundary. The four-hour pulses do not separate a leader from both alternatives; their brief duration is consistent with limited time for the workload rule to respond, but the comparison does not identify that mechanism causally.
+
+The endpoint distinction remains visible in the supplementary grid. P1 is the unique mean SLA leader in 17/20 pulse cells; in the other three, all policies reach the 1.000 ceiling. Thus its deadline-completion advantage coexists with lower or tied mean $R/N$ in every cell. These results reinforce the need to state which outcome is being optimized and to interpret the mean-leader map as a synthetic, model-conditional comparison.
+
+\begin{table}[ht]
+\caption{Mean-leader counts across the 20 supplementary pulse cells. $R/N$ leader ties use numerical equality within $10^{-12}$. Pointwise separation is reported only for the synthetic $R/N$ contrasts and is not adjusted across cells.}
+\label{tab:regime-leaders}
+\centering\small
+\begin{tabular}{lrrrrl}\toprule
+Outcome & D1 only & P1 only & HLS-B only & Ties & HLS-B separated from both\\\midrule
+Mean synthetic $R/N$ & 2 & 0 & 9 & D1 = HLS-B: 9 & 7/20\\
+Mean raw SLA & 0 & 17 & 0 & All three: 3 & Not tested\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{soctra_hls_new_model_stationary_load_response.pdf}
+\caption{Supplementary stationary-load response for the New Model. Panel (a) reports mean synthetic $R/N$ and marginal seed-level 95\% $t$ intervals; panel (b) reports paired policy contrasts with pointwise 95\% paired $t$ intervals. The vertical line marks the shared-roster LP capacity ($\rho=1$). Maximum nominal stationary load is $\rho=1.005$, below the configured HLS-B entry threshold of 1.20; the four-hour arrival estimate can still cross that threshold stochastically.}
+\label{fig:stationary-load-response}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]{soctra_hls_new_model_pulse_operating_regimes.pdf}
+\caption{Supplementary pulse operating-regime map under LightGBM A+C. Each tile labels the policy with the highest mean synthetic $R/N$ or an exact D1/HLS-B mean tie. Hatching indicates that the mean leader is not separated from both alternatives by pointwise paired 95\% $t$ intervals; the intervals are unadjusted across cells. The dashed vertical line marks the WAPS high-pressure threshold ($\rho=1.20$). The map is descriptive and does not establish a multiplicity-controlled regime boundary.}
+\label{fig:pulse-operating-regimes}
+\end{figure}

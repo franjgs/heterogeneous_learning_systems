@@ -1,0 +1,59 @@
+\section{Organization of the Shared-Queue SOC Team}\label{sec:hls_soc_model}
+
+\subsection{Scope and organizational assumptions}\label{subsec:organization-scope}
+Alert triage and analyst work selection are distinct decisions. Triage supplies a route recommendation for an incoming alert; the work-selection policy determines which pending investigation an eligible analyst starts next. The confirmatory model represents their combined effect on one synthetic team. Its organization is a stated hypothesis for simulation, not a reconstruction of any named SOC.
+
+The organization contains one logical queue and eight analysts. Five junior analysts may investigate ordinary tasks; three senior analysts may investigate both ordinary and specialized tasks. Consequently, senior capacity is shared across the two kinds of work. Specialized recommendations do not create a dedicated pool that is isolated from ordinary work, and ordinary work is not restricted to juniors. Project-specific eligibility, competence, and service-rate differences are retained from the synthetic reference roster. All eight analysts are modeled as continuously available 24 h per day, seven days per week. This simplifying calendar is an experimental assumption and does not describe real shifts, rest periods, leave, absences, or handoffs.
+
+The event engine makes assignments only when an analyst is available and eligible. Active work is non-preemptive: a new arrival does not interrupt an investigation in progress. Pending work remains in the queue after a deadline has passed and is still eligible for service; a late completion remains late. The engine records assignment, start, and completion times and checks that an alert is investigated once, without overlapping work on an individual analyst.
+
+\subsection{One investigation after triage}\label{subsec:single-investigation}
+For alert $a$, let $Y_a\in\{0,1\}$ denote the simulated reference indicator for specialist need, and $R_a\in\{0,1\}$ the SOCTRA recommendation. The conditional probabilities are $P(R=1\mid Y=1)=p_{\mathrm D}$ and $P(R=1\mid Y=0)=p_{\mathrm{FA}}$. The four evaluation categories are TP, FN, FP, and TN. Neither $Y_a$ nor the realized category is available to the work-selection policies.
+
+The accepted recommendation determines a single investigation type: $R_a=0$ creates one ordinary investigation, while $R_a=1$ creates one specialized investigation. Thus a TP receives one specialized investigation; an FP also receives one specialized investigation and consumes senior eligibility despite the synthetic reference label; TN and FN receive one ordinary investigation. An FN is represented as an ordinary-route case with high synthetic difficulty. In every category the terminal work count is one. The model contains no initial L1 screening followed by an L2 escalation, no late transfer, no repeat investigation, no reopening, and no override of the automated recommendation. Automatic acceptance is a controlled modeling assumption, not an observed rate of analyst compliance.
+
+The reference prevalence $\pi=19/14{,}449\simeq0.001315$ is the standardized SOCTRA test-label prevalence used as a proxy for specialist need. It is not the empirically established prevalence of objectively necessary specialist investigations. In the synthetic generator, task difficulty $q\sim\operatorname{Beta}(2,2)$ and the reference need is $Y=\mathbb{I}(q\ge q_0)$, with $q_0=0.9789151$ chosen to match that proxy prevalence under the configured distribution. This construction gives the evaluator a controllable reference label while keeping the operational policy unaware of the label and individual difficulty.
+
+\subsection{Task effort, analyst speed, and modeled competence}\label{subsec:task-service}
+The model separates task effort, analyst speed, and analyst competence. Difficulty scales task effort according to
+\begin{equation}\label{eq:task-effort}
+W(q_a)=1+\beta(q_a-0.5),\qquad \beta=1,
+\end{equation}
+where $q_a\in[0,1]$ is the alert's synthetic difficulty. The mean effort over the unconditional Beta(2,2) distribution is one work unit. For analyst $i$ and project class $k$, let $b_{\ell_i k}$ be the level-specific base service time and $u_{ik}$ the individual project duration factor. The effective service rate is $V_{ik}=1/(b_{\ell_i k}u_{ik})$ work units per natural hour, giving active service time
+\begin{equation}\label{eq:service-time}
+T_{ia}=\frac{W(q_a)}{V_{ik(a)}}=b_{\ell_i k(a)}u_{ik(a)}\{1+\beta(q_a-0.5)\}.
+\end{equation}
+The base times, individual factors, and competence profiles are synthetic inputs inherited from the documented reference configuration. They are not estimates of analyst work duration or quality. Difficulty and service-time effects are applied once; false-positive and false-negative cases do not receive an additional severity multiplier for service effort.
+
+An analyst's modeled competence $c_{ik}$ is separate from service speed. It does not determine assignment route or task duration. For a completed investigation, it enters only the synthetic quality score $c_{ik}(1-0.35q_a)$. This score is an expected-quality proxy used for comparative simulation; it is not a verified probability of investigative correctness. The separation prevents faster service from being treated as stronger competence and prevents the composite outcome from being described as human accuracy.
+
+\subsection{D1 and P1 work-selection rules}\label{subsec:selection-rules}
+The D1 policy represents decentralized competence- and urgency-aware selection. Available analysts are processed in a reproducibly randomized order. Each analyst chooses among tasks for which that analyst is eligible, considering predicted temporal risk, the analyst's competence for the task, scarcity of other eligible available analysts, and stable deadline/arrival/identifier tie-breaks. The policy makes local assignments rather than solving a joint global assignment problem. Its aim is to retain task-analyst fit while accounting for the urgency of a task.
+
+P1 uses least predicted post-service slack. At time $t$, analyst $i$ estimates the slack for alert $a$ as
+\begin{equation}\label{eq:p1-slack}
+\sigma_{ia}(t)=d_a-t-\widehat T_{ia},
+\end{equation}
+where $d_a$ is the absolute deadline and $\widehat T_{ia}$ the public forecast service duration for that project and route. P1 selects the eligible task with the smallest slack, using deadline, arrival time, and alert identifier as tie-breaks. Ongoing service remains non-preemptive. D1 and P1 use the same roster, forecast information, eligibility constraints, and task stream; their difference is the order in which work is chosen.
+
+\subsection{HLS-B as workload-adaptive policy selection}\label{subsec:waps}
+The adaptive policy is Workload-Adaptive Policy Selection (WAPS), denoted HLS-B in the implementation and results. WAPS starts in D1 mode and switches between the unchanged D1 and P1 dispatch rules. It estimates recent system arrival intensity from a trailing window of $w=4$ h:
+\begin{equation}\label{eq:waps-pressure}
+\widehat\lambda_w(t)=\frac{1}{w}\sum_{a}\mathbb{I}(t-w<t_a\le t),\qquad
+\widehat\rho_w(t)=\frac{\widehat\lambda_w(t)}{\mu_{\mathrm{shared}}},
+\end{equation}
+where $\mu_{\mathrm{shared}}=31.4022239$ alerts/h is the precomputed LP maximum assignable flow under the shared roster, eligibility, service forecasts, and configured mixture. HLS-B enters P1 when $\widehat\rho_w(t)\ge1.20$ and returns to D1 when $\widehat\rho_w(t)\le1.05$. Within the hysteresis band it retains its current mode. Pressure uses observed arrival count over the recent window, not queue length, future load, or the hidden need and confusion labels. The controller does not interrupt active work or learn from completion quality.
+
+The capacity normalization is a fluid reference for pressure. It is not a measured sustainable throughput, a guarantee of deadline compliance, or a staffing recommendation. The pressure process can fluctuate around its thresholds; short pulses may end before a stable switch occurs, and workload can accumulate before the estimator crosses its upper threshold. These are properties of the frozen rule evaluated here, not parameters tuned after observing results.
+
+\subsection{Deadlines and evaluation measures}\label{subsec:organizational-outcomes}
+The confirmatory configuration assigns an absolute natural-time deadline from alert arrival by SOCTRA severity: CRITICAL, 1 h; HIGH, 4 h; and MEDIUM, 12 h. The clock continues during waiting and service. A task is on time if its terminal investigation completes no later than its deadline and no later than the 336 h evaluation cutoff. Completion after its deadline is late; any pending task at cutoff would be reported separately. All episodes in the confirmatory results had drained by the cutoff.
+
+For the primary outcome, let $N$ be all alerts admitted during $[0,168)$ h, $T_a^{\mathrm{fin}}$ the terminal completion time, and $c_a$ the assigned analyst's modeled competence. The seed-level shared-queue metric is
+\begin{equation}\label{eq:rn-shared}
+\frac{R}{N}=\frac{1}{N}\sum_{a=1}^{N}
+\mathbb{I}(T_a^{\mathrm{fin}}\le d_a)\,\mathbb{I}(T_a^{\mathrm{fin}}\le336)\,c_a(1-0.35q_a).
+\end{equation}
+The denominator includes every admitted alert, whether timely, late, or pending. Late and pending alerts contribute zero. $R/N$ therefore combines modeled competence-and-difficulty quality with punctuality. It is distinct from raw SLA, which is the share of all admitted alerts completed by deadline, and from quality among completed investigations. The former quality-weighted score does not verify that an investigation found the correct cause or made the correct security decision.
+
+We report raw SLA fraction, late and pending shares, mean and percentile waiting/resolution times, queue size, utilization, recommendation/confusion counts, and ordinary/specialized work by analyst role as secondary outcomes. These measures illuminate possible mechanisms but are not interchangeable with $R/N$. In particular, the interpretation of the primary result does not imply that HLS-B maximizes the raw SLA fraction.

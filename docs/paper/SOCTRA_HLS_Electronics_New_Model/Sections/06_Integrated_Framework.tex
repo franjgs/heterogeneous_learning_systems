@@ -1,0 +1,32 @@
+\section{Integrated SOCTRA--HLS Framework}\label{sec:integrated_framework}
+
+\subsection{Linking empirical classifier rates to synthetic work}\label{subsec:triage-service-interface}
+SOCTRA and HLS describe consecutive but analytically distinct parts of the service process. SOCTRA reports empirical operating points for a historical standardized-label escalation task. The HLS event model uses those aggregate rates to generate synthetic route recommendations and then processes each synthetic task through the shared team. It does not replay operational alert records, apply predictions to individual GMV-CERT alerts, or feed simulated service outcomes back into classifier training.
+
+For classifier configuration $\theta$, the operating point is $(p_{\mathrm D}(\theta),p_{\mathrm{FA}}(\theta))$. Under proxy need prevalence $\pi$, expected specialized recommendation fraction is
+\begin{equation}\label{eq:recommendation-fraction}
+q_{\mathrm{spec}}(\theta)=\pi p_{\mathrm D}(\theta)+(1-\pi)p_{\mathrm{FA}}(\theta).
+\end{equation}
+A TP or FP is assigned one specialized investigation; an FN or TN is assigned one ordinary investigation. Under $\pi=19/14{,}449$, the expected totals per 1,000 alerts are approximately 1.107 TP and 44.941 FP for LightGBM; 1.107 TP and 74.202 FP for LSEnsemble; and 0.926 TP and 15.380 FP for Bayesian MLP. The resulting total specialist-route rates are approximately 46.0, 75.3, and 16.3 per 1,000 arrivals, respectively. These are analytical expectations under fixed rates and the synthetic proxy prevalence, not observed operational routing volumes.
+
+Figure~\ref{fig:framework} depicts this interface. Each arrival is triaged once; recommendation acceptance is assumed; and one task enters the shared queue. An eligible available analyst begins one terminal investigation under the current policy. Queue congestion, service completion, quality proxy, and deadline status are outcomes of that synthetic process.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]{soctra_hls_integrated_architecture.pdf}
+\caption{Integrated SOCTRA--HLS service model. SOCTRA operating rates parameterize synthetic recommendations. A single shared queue feeds five junior analysts eligible for ordinary work and three senior analysts eligible for ordinary and specialized work. Every alert receives exactly one investigation.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Demand intensity, capacity, and policy pressure}\label{subsec:pressure-capacity}
+The arrival process follows the two piecewise-constant profiles specified in Section~\ref{sec:soc_experimental_design}. The base intensity is 9.019 alerts/h, increasing to 40.586 alerts/h in the 4.5-fold pulse or 36.076 alerts/h in the four-fold pulse. Both pulse rates exceed the reference shared LP capacity of 31.402 alerts/h. They create synthetic periods of system pressure followed by lower-rate recovery. The profiles permit a within-episode test of whether one policy is effective over all phases or whether the rules are complementary.
+
+The WAPS pressure statistic in Equation~\ref{eq:waps-pressure} compares recent total arrival intensity with the LP assignable-flow normalization. At 31.4022 alerts/h, the upper threshold corresponds to an estimated 37.683 alerts/h and the lower to 32.972 alerts/h. Because the four-fold nominal pulse is 36.076 alerts/h, it is below the upper threshold in expectation; stochastic counts in the trailing window can nevertheless cross it. The 4.5-fold profile exceeds the upper threshold nominally. This distinction is important for interpreting the number and timing of switches: HLS-B uses an observed four-hour arrival window, not an oracle indicator of the known profile phase.
+
+\subsection{Estimands and interpretation}\label{subsec:integrated-estimands}
+The primary estimand is the paired difference in seed-level $R/N$ between HLS-B and each fixed policy under the preregistered conditions. The metric combines on-time completion and the model's competence--difficulty proxy. The raw SLA estimand is reported independently and can rank policies differently. Phase-cohort analyses group alerts by arrival phase; queue length, utilization, and workload are clock-phase mechanisms. A queue remaining from the pulse may affect recovery even when new recovery arrivals are on time.
+
+Senior work is split into ordinary and specialized assignments because senior analysts are eligible for both. False-positive recommendations use senior capacity as specialized investigations, but the false-positive duration and resulting queue are synthetic. The differences in work-hours do not measure actual staff effort. The joint evaluation consequently supports statements about the modeled interplay of recommendation rates, a shared roster, and dispatch policies under the configured scenarios, not causal claims about a real organizational process.
+
+\subsection{Organizational and data independence}\label{subsec:independence}
+SOCTRA's historical classification research and this organizational simulation are separate components. The classifier rates are fixed inputs from the former; all arrivals, roster profiles, task assignments, service durations, competence values, difficulty values, and simulation outcomes are generated or specified in the HLS model. The organizational configuration explicitly states that it is not a verified reconstruction of GMV-CERT. Affiliations in the author list do not establish GMV-CERT participation in, validation of, or endorsement for these simulated findings.

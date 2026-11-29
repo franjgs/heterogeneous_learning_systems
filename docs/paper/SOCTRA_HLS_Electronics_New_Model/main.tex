@@ -1,0 +1,206 @@
+
+% SOCTRA--HLS: Human--AI Triage and Work Organization
+% Electronics (MDPI)
+%
+% Main document.
+% Scientific content is maintained in Sections/*.tex.
+% Based on the official MDPI template.
+
+\documentclass[electronics,article,submit,moreauthors]{Definitions/mdpi}
+
+% ----------------------------------------------------------
+% Publication metadata
+% ----------------------------------------------------------
+
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+
+\pubyear{2026}
+\copyrightyear{2026}
+
+\datereceived{}
+\daterevised{}
+\dateaccepted{}
+\datepublished{}
+
+% ----------------------------------------------------------
+% Packages
+% ----------------------------------------------------------
+
+% The MDPI class already loads common packages including
+% amsmath, graphicx, booktabs, natbib and hyperref.
+
+\usepackage{pgfplots}
+\usepackage{siunitx}
+\usepackage{adjustbox}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage{arydshln}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{subcaption}
+
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes,positioning}
+
+\graphicspath{{Figures/}}
+
+% ----------------------------------------------------------
+% Title
+% ----------------------------------------------------------
+
+\Title{SOCTRA-Assisted Triage and Adaptive Work Selection in a Shared-Queue Security Operations Center: A Confirmatory Simulation Study}
+
+% ----------------------------------------------------------
+% Authors and affiliations
+% ----------------------------------------------------------
+
+\Author{
+Lorena \'Alvarez-P\'erez $^{2}$,
+Francisco-Javier Gonz\'alez-Serrano $^{1,*}$,
+Marcelino L\'azaro-Teja $^{1}$,
+Aitor Guti\'errez-L\'opez $^{3}$,
+Jos\'e-Luis \'Alvarez-Aldana $^{3}$,
+Marta Gil-L\'opez $^{3}$,
+Andr\'es Izquierdo-N\'u\~nez $^{3}$ and
+Jairo Montero-Santos $^{3}$
+}
+
+\AuthorNames{
+Lorena \'Alvarez-P\'erez,
+Francisco-Javier Gonz\'alez-Serrano,
+Marcelino L\'azaro-Teja,
+Aitor Guti\'errez-L\'opez,
+Jos\'e-Luis \'Alvarez-Aldana,
+Marta Gil-L\'opez,
+Andr\'es Izquierdo-N\'u\~nez and
+Jairo Montero-Santos
+}
+
+\address{%
+$^{1}$ Department of Signal Theory and Communications,
+Universidad Carlos III de Madrid,
+Avda. Universidad 30,
+28911 Legan\'es, Spain;\\
+$^{2}$ CEIEC Institute Research,
+Universidad Francisco de Vitoria,
+Crta. Pozuelo-Majadahonda KM 1.800,
+Pozuelo de Alarc\'on (Madrid), Spain;\\
+$^{3}$ GMV,
+Isaac Newton 11,
+Tres Cantos 28760, Madrid, Spain,
+and Juan de Herrera 17,
+Boecillo 47151, Valladolid, Spain
+}
+
+\corres{Correspondence: fran@ing.uc3m.es}
+
+% ----------------------------------------------------------
+% Previous conference publication
+% ----------------------------------------------------------
+
+% The MDPI class supplies the introductory wording.
+% Do not repeat "This paper is an extended version..."
+
+\conference{%
+``AI-Driven Alert Triage in Security Operations Centers:
+Imbalanced Learning with Human-in-the-Loop Contextual
+Bias Modeling'', presented at AIAI 2026,
+Chania, Greece, 16--19 July 2026
+}
+
+% ----------------------------------------------------------
+% Abstract
+% ----------------------------------------------------------
+
+\abstract{
+Automated alert triage affects both specialist routing and the work a human team must perform. This study couples fixed empirical SOCTRA operating points with a synthetic SOC using one shared queue and eight analysts: five juniors handle ordinary investigations, while three seniors can handle ordinary or specialized work. Recommendations are assumed accepted automatically and generate one investigation; sequential L1-to-L2 escalation is excluded. The preregistered simulation crosses two overload pulses, three SOCTRA classifiers, three selection policies, and 100 paired seeds (1,800 episodes). Its primary outcome, $R/N$, is a synthetic competence-and-difficulty proxy credited only for deadline-compliant completion. Under the primary LightGBM A+C condition, HLS-B/WAPS exceeded D1 by 0.03094 (paired 95\% CI [0.02910, 0.03277]) and P1 by 0.02677 ([0.02602, 0.02751]); the prespecified intersection-union test confirmed both contrasts. HLS-B also had the highest mean $R/N$ in all five Holm-adjusted secondary conditions. P1 led raw SLA in all six confirmatory cells (90.23\% versus 90.07\% for HLS-B in the primary cell). A separate 100-seed load sensitivity mapped stationary and pulse regimes: HLS-B had the highest mean $R/N$ in nine of 20 pulse cells, tied D1 in nine, and D1 led in two; P1 uniquely led mean SLA in 17 cells, with all policies tied at the 1.000 ceiling in three. These intervals are pointwise and exploratory. Phase and senior-work summaries are consistent with temporal complementarity. Organizational inputs and outcomes are synthetic; they do not measure human investigative accuracy or validate an operational SOC, including GMV-CERT.
+}
+
+% ----------------------------------------------------------
+% Keywords
+% ----------------------------------------------------------
+
+\keyword{
+human--AI systems;
+AI-assisted triage;
+human work organization;
+heterogeneous resources;
+security operations center;
+imbalanced classification;
+workload management;
+service-level agreements;
+discrete-event simulation
+}
+
+% ----------------------------------------------------------
+% Main document
+% ----------------------------------------------------------
+
+\begin{document}
+
+\input{Sections/01_Introduction}
+
+\input{Sections/02_Related_Work}
+
+\input{Sections/03_SOCTRA_Triage}
+
+\input{Sections/04_HLS_SOC_Model}
+
+\input{Sections/05_HLS_SOC_Experiments}
+
+\input{Sections/06_Integrated_Framework}
+
+\input{Sections/07_Integrated_Results}
+
+\input{Sections/08_Discussion}
+
+\input{Sections/09_Conclusions}
+
+% ----------------------------------------------------------
+% Author statements
+% Complete with verified information before submission.
+% ----------------------------------------------------------
+
+\authorcontributions{
+Author contributions to be confirmed.
+}
+
+\funding{
+Funding information to be confirmed.
+}
+
+\institutionalreview{
+Ethics statement to be confirmed, if applicable.
+}
+
+\informedconsent{
+Informed consent statement to be confirmed,
+if applicable.
+}
+
+\dataavailability{
+The code, configuration, confirmatory protocol, and primary synthetic results are available in the \href{https://github.com/franjgs/heterogeneous_learning_systems/tree/322e014b8de71d9fb7e76dba596b26d5f8f2ed57}{SOCTRA--HLS repository at commit 322e014b} (accessed 28 November 2026). The separate V3 load-sensitivity protocol, configuration, runner, validation record, seed-level outcomes, cell-summary CSV, and derived vector figures are included in the accompanying reproducibility files. All organizational outcomes are synthetic; underlying industrial alert records are not publicly available with these artifacts.
+}
+
+\conflictsofinterest{
+Conflicts of interest statement to be confirmed.
+}
+
+% ----------------------------------------------------------
+% References
+% ----------------------------------------------------------
+
+\begin{adjustwidth}{-\extralength}{0cm}
+
+\reftitle{References}
+
+\bibliography{refs}
+
+\PublishersNote{}
+
+\end{adjustwidth}
+
+\end{document}
