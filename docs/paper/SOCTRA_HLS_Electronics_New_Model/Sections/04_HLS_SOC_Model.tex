@@ -6,19 +6,18 @@
 
 The organizational model represents a heterogeneous team of SOC analysts who investigate alerts following automated triage. Two decisions are distinguished: a route recommendation is generated according to a selected SOCTRA-derived classifier operating point, while the work-selection policy determines which pending investigation an available analyst should perform.
 
-The team consists of five junior and three senior analysts operating with a single shared queue. Junior analysts are eligible for ordinary investigations, whereas senior analysts can perform both ordinary and specialized work. Consequently, specialized investigations compete with ordinary work for senior analyst capacity. Analyst eligibility, competence, and processing speed may also vary across project classes.
+The team consists of five Level 1 (L1) and three Level 2 (L2) analysts, following the analyst levels introduced in Section~\ref{subsec:soctra_data}. All analysts operate with a single shared queue. L1 analysts are eligible for ordinary investigations, whereas the more experienced L2 analysts can perform both ordinary and specialized work. Consequently, specialized investigations compete with ordinary work for L2 analyst capacity. Analyst eligibility, competence, and processing speed may also vary across project classes.
 
 The model assumes continuous analyst availability and non-preemptive service. An investigation can begin only when an eligible analyst is available, and ongoing work cannot be interrupted by a newly arriving alert. Investigations remain eligible for processing after their deadlines, although late completion does not count as timely service.
 
 These assumptions define a controlled synthetic organization rather than the staffing or operational procedures of a particular SOC. Shift schedules, interruptions, absences, and handoffs are not represented.
-
 
 \subsection{From triage recommendations to investigations}
 \label{subsec:single-investigation}
 
 Each arriving alert receives a triage recommendation that determines its investigation type. A negative recommendation leads to an ordinary investigation, whereas a positive recommendation leads to a specialized investigation. Recommendations are generated using the detection and false-alarm probabilities of the selected classifier operating point. The recommendation is assumed to be accepted automatically, and each alert generates exactly one investigation.
 
-The distinction between correct and incorrect recommendations is important for the resulting workload. True-positive recommendations direct alerts requiring specialized attention to senior-eligible work. False positives also generate specialized investigations, unnecessarily consuming senior capacity. Conversely, false negatives are routed to ordinary investigation despite their higher modeled difficulty.
+The distinction between correct and incorrect recommendations is important for the resulting workload. True-positive recommendations direct alerts requiring specialized attention to investigations eligible only for L2 analysts. False positives also generate specialized investigations, unnecessarily consuming L2 capacity. Conversely, false negatives are routed to ordinary investigation despite their higher modeled difficulty.
 
 Formally, let $Y_a\in\{0,1\}$ represent the synthetic reference indicator of specialist need for alert $a$, and let $R_a\in\{0,1\}$ denote its triage recommendation. The conditional recommendation probabilities are
 
@@ -34,8 +33,7 @@ The synthetic reference prevalence is derived from the standardized SOCTRA escal
 
 Specifically, the prevalence is $\pi=19/14{,}449$, and the difficulty threshold is $q_0=0.9789151$. These values define the experimental generator; they do not establish the actual prevalence of necessary specialist investigations in an operational SOC.
 
-The resulting workflow contains no sequential escalation between analyst levels, repeated investigation, or human override. This single-investigation design allows the consequences of classification errors to be evaluated through their effect on task allocation and shared analyst capacity.
-
+Unlike the original SOCTRA workflow, the simulated organization does not involve sequential escalation from L1 to L2, repeated investigation, or human override. Each alert generates a single investigation assigned directly to an eligible analyst. This design allows the consequences of classification errors to be evaluated through their effect on task allocation and shared analyst capacity.
 
 \subsection{Task effort, analyst speed, and competence}
 \label{subsec:task-service}
@@ -82,7 +80,6 @@ This expression represents a synthetic competence-and-difficulty score, not an o
 
 The service parameters and competence profiles are fixed synthetic inputs. Difficulty influences service effort once, and no additional error-specific multiplier is applied to the service time of false-positive or false-negative investigations.
 
-
 \subsection{Fixed work-selection policies: D1 and P1}
 \label{subsec:selection-rules}
 
@@ -106,7 +103,6 @@ d_a-t-\widehat T_{ia},
 where $d_a$ is the alert's absolute deadline and $\widehat T_{ia}$ is the forecast service duration available to the policy. P1 selects the eligible investigation with the smallest predicted slack, giving priority to tasks at greatest risk of missing their deadline.
 
 Both policies operate on the same shared queue, use the same analyst eligibility constraints and service forecasts, and preserve non-preemptive execution. They differ in how pending investigations are prioritized, not in the resources or information available to them.
-
 
 \subsection{Workload-adaptive policy selection: HLS-B}
 \label{subsec:waps}
@@ -140,7 +136,6 @@ The capacity reference is approximately 31.4 alerts per hour. It provides a norm
 Importantly, HLS-B uses only recent arrivals to estimate pressure. It does not observe future demand, hidden specialist-need labels, or realized investigation quality. Nor does it learn or modify the underlying policies from investigation outcomes.
 
 Because pressure is estimated over a finite window, switching may lag behind changes in demand. Short overload periods may also end before the controller reaches a stable operating mode. These properties are part of the fixed adaptive policy evaluated in the experiments.
-
 
 \subsection{Deadlines and performance evaluation}
 \label{subsec:organizational-outcomes}

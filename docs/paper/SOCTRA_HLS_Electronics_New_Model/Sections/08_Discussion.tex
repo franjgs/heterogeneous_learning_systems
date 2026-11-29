@@ -1,4 +1,5 @@
-\section{Discussion}\label{sec:discussion}
+\section{Discussion}
+\label{sec:discussion}
 
 \subsection{Interpretation of the confirmatory findings}
 \label{subsec:interpretation}
@@ -9,20 +10,18 @@ The phase-level results suggest an explanation for this advantage. D1 performs b
 
 This interpretation is consistent with the observed results but does not establish that individual switching decisions are responsible for the entire improvement. The main finding concerns aggregate performance: adaptive selection can achieve a higher quality-and-punctuality outcome than either fixed policy over the tested workload cycles, even without outperforming both policies in every phase.
 
-
 \subsection{Performance objectives and classifier-induced workload}
 \label{subsec:operational-implications}
 
 The choice of performance measure is central to interpreting the results. HLS-B achieves the highest $R/N$, whereas P1 consistently achieves the highest raw SLA compliance. These findings are not contradictory. Deadline-oriented selection favors timely completion, while the composite metric also accounts for modeled analyst competence and task difficulty.
 
-Consequently, the preferred policy depends on the operational objective. If deadline compliance is the primary concern, P1 may be preferable under the tested conditions. The exploratory sensitivity analysis further shows that HLS-B's mean advantage over P1 appears only when modeled quality receives sufficient weight, while P1 leads at the pure-SLA endpoint. HLS-B's advantage persisted across the tested difficulty penalties, but this result remains conditional on the synthetic competence-and-difficulty model. The experiments do not establish which objective would be more appropriate in an operational SOC.
+Consequently, the preferred policy depends on the operational objective. If deadline compliance is the primary concern, P1 may be preferable under the tested conditions. The exploratory sensitivity analysis further shows that HLS-B's mean advantage over P1 appears when sufficient weight is assigned to the quality-weighted $R/N$ metric, while P1 leads when only SLA compliance is considered. HLS-B's advantage persisted across the tested difficulty penalties, but this result remains conditional on the synthetic competence-and-difficulty model. The experiments do not establish which objective would be more appropriate in an operational SOC.
 
-The classifier operating point introduces a second trade-off. Different detection and false-alarm rates change the proportion of alerts routed to specialized investigations. Since senior analysts can handle both ordinary and specialized work, unnecessary specialized recommendations compete directly with other investigations for the same resources.
+The classifier operating point introduces a second trade-off. Different detection and false-alarm rates change the proportion of alerts routed to specialized investigations. Since L2 analysts can handle both ordinary and specialized work, unnecessary specialized recommendations compete directly with other investigations for the same resources.
 
 The comparison between LightGBM and LSEnsemble illustrates this interaction. Both classifiers have the same detection probability, but LSEnsemble generates more false-positive recommendations and consequently increases specialized workload. Nevertheless, the resulting differences in overall service performance remain relatively small.
 
 This finding highlights an important distinction: classifier operating points influence downstream resource allocation, but changes in specialized workload do not necessarily produce proportional changes in system-level performance.
-
 
 \subsection{Operating regimes and adaptive policy selection}
 \label{subsec:load-map-interpretation}
@@ -37,7 +36,6 @@ The operating-regime map should therefore be interpreted descriptively. It ident
 
 The distinction between performance objectives also persists across these regimes. P1 frequently achieves the highest deadline-compliance rate despite not leading the mean $R/N$ ranking. Thus, the operating map characterizes the behavior of the policies with respect to a specific synthetic objective, rather than identifying an overall best policy.
 
-
 \subsection{Relation to previous research}
 \label{subsec:literature-implications}
 
@@ -45,12 +43,11 @@ Previous studies have addressed automated security-alert triage, human--AI decis
 
 The present study connects them within a common evaluation framework. Empirical SOCTRA-derived classifier operating points determine the demand for ordinary and specialized investigations, while a heterogeneous synthetic team processes that demand under alternative work-selection policies.
 
-This integration makes it possible to examine consequences that classification metrics alone cannot capture, particularly the competition for senior capacity and the effect of temporary overload on collective service outcomes.
+This integration makes it possible to examine consequences that classification metrics alone cannot capture, particularly the competition for L2 analyst capacity and the effect of temporary overload on collective service outcomes.
 
 A further contribution is the comparison of fixed and adaptive policies using paired simulation experiments and separate measures of quality-weighted performance and deadline compliance. The results illustrate how improvements in one metric need not imply improvements in another.
 
 The contribution is therefore methodological and experimental: a framework for studying interactions between automated triage and human work organization under controlled assumptions, rather than a validated operational policy for a particular SOC.
-
 
 \subsection{Limitations and external validity}
 \label{subsec:limitations}
@@ -63,6 +60,6 @@ Second, every automated recommendation is assumed to be accepted. The model repr
 
 Third, the simulated team operates continuously with fixed eligibility and availability. Real SOCs involve shifts, interruptions, changing workloads, contractual constraints, and organizational practices that may alter both processing capacity and policy effectiveness. The tested demand profiles do not capture the full diversity of operational conditions.
 
-Fourth, the primary outcome incorporates a synthetic competence-and-difficulty score. It measures quality-weighted, deadline-compliant completion within the model, not actual investigative accuracy. Exploratory sensitivity analyses show that policy rankings change with the quality weight and that HLS-B's advantage persists over the tested difficulty coefficients; they do not validate the functional form or calibrate it to human investigative performance. The reported confidence intervals describe variability across simulation seeds under fixed assumptions; they do not account for uncertainty in classifier operating points or organizational parameters, and the sensitivity intervals are pointwise rather than simultaneous.
+Fourth, the primary outcome incorporates a synthetic competence-and-difficulty score. It measures quality-weighted, deadline-compliant completion within the model, not actual investigative accuracy. Exploratory sensitivity analyses show that policy rankings change with the weight assigned to the quality-weighted metric and that HLS-B's advantage persists over the tested difficulty coefficients; they do not validate the functional form or calibrate it to human investigative performance. The reported confidence intervals describe variability across simulation seeds under fixed assumptions; they do not account for uncertainty in classifier operating points or organizational parameters, and the sensitivity intervals are pointwise rather than simultaneous.
 
 These limitations do not invalidate the comparisons within the configured simulation, but they restrict their external interpretation. Applying the framework to an operational SOC would require validated organizational parameters, realistic workload and staffing data, and prospective evaluation using independently assessed investigation outcomes.

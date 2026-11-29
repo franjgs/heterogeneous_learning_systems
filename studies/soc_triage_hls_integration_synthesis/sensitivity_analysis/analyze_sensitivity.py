@@ -437,56 +437,87 @@ def make_lambda_contrast_figure(contrasts_l, output_dir):
         "standardized_lsensemble_apc_symmetric": "LSEnsemble A+C",
         "standardized_bayesian_mlp_apc_symmetric": "Bayesian MLP A+C",
     }
-    profile_labels = {"pulse_4_5x_24h": "4.5× / 24 h", "pulse_4x_48h": "4× / 48 h"}
+    profile_labels = {"pulse_4_5x_24h": "4.5× for 24 h", "pulse_4x_48h": "4× for 48 h"}
     classifier_colors = {
-        "standardized_lightgbm_apc_symmetric": "#0072B2",
-        "standardized_lsensemble_apc_symmetric": "#D55E00",
-        "standardized_bayesian_mlp_apc_symmetric": "#009E73",
+        "standardized_lightgbm_apc_symmetric": "#1f77b4",
+        "standardized_lsensemble_apc_symmetric": "#ff7f0e",
+        "standardized_bayesian_mlp_apc_symmetric": "#2ca02c",
     }
-    classifier_markers = {
-        "standardized_lightgbm_apc_symmetric": "o",
-        "standardized_lsensemble_apc_symmetric": "s",
-        "standardized_bayesian_mlp_apc_symmetric": "^",
+    classifier_styles = {
+        "standardized_lightgbm_apc_symmetric": "-",
+        "standardized_lsensemble_apc_symmetric": "--",
+        "standardized_bayesian_mlp_apc_symmetric": "-.",
     }
-    profile_styles = {"pulse_4_5x_24h": "-", "pulse_4x_48h": "--"}
-    fig, ax = plt.subplots(figsize=(6.6, 4.45))
-    for ci, condition in enumerate(sorted({r["condition"] for r in contrasts_l})):
-        subset = [r for r in contrasts_l if r["condition"] == condition and r["contrast"] == "HLS-B_minus_P1"]
-        subset.sort(key=lambda r:r["lambda"])
-        classifier_id = condition.split("|")[0]
-        profile_id = condition.split("|")[-1]
-        label = classifier_labels[classifier_id] + ", " + profile_labels[profile_id]
-        x = np.array([float(r["lambda"]) for r in subset])
-        y = np.array([float(r["mean_difference"]) for r in subset])
-        lo = y - np.array([float(r["ci95_low"]) for r in subset])
-        hi = np.array([float(r["ci95_high"]) for r in subset]) - y
-        ax.errorbar(
-            x, y, yerr=np.vstack((lo, hi)),
-            color=classifier_colors[classifier_id],
-            linestyle=profile_styles[profile_id],
-            marker=classifier_markers[classifier_id],
-            markersize=5.2, markeredgewidth=0.9,
-            capsize=2.5, elinewidth=1.0, linewidth=1.55,
-            label=label, zorder=3 + ci,
-        )
-    ax.axhline(0, color="#333333", linewidth=0.9, zorder=1)
-    ax.set(
-        xlabel=r"Quality weight $\lambda$",
-        ylabel=r"Paired mean $J_\lambda$ difference (HLS-B − P1)",
-        title="Paired HLS-B advantage across confirmatory conditions",
-        xlim=(0, 1),
+    profile_ids = ("pulse_4_5x_24h", "pulse_4x_48h")
+    classifier_ids = tuple(classifier_labels)
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 4.15), sharey=True)
+    fig.suptitle("When does HLS-B outperform P1?", fontsize=11.2, fontweight="bold", y=.985)
+    handles = []
+    from matplotlib.lines import Line2D
+    for classifier_id in classifier_ids:
+        handles.append(Line2D(
+            [0], [0], color=classifier_colors[classifier_id],
+            linestyle=classifier_styles[classifier_id], linewidth=1.9,
+            label=classifier_labels[classifier_id].replace(" A+C", ""),
+        ))
+    fig.legend(
+        handles=handles, frameon=False, fontsize=8.7, ncol=3,
+        loc="upper center", bbox_to_anchor=(.5, .925),
+        columnspacing=1.7, handlelength=2.3, handletextpad=.55,
     )
-    ax.tick_params(axis="both", labelsize=9)
-    ax.xaxis.label.set_size(10)
-    ax.yaxis.label.set_size(10)
-    ax.title.set_size(10.5)
-    ax.grid(alpha=.25, zorder=0)
-    ax.legend(
-        frameon=False, fontsize=8.3, ncol=2, loc="upper center",
-        bbox_to_anchor=(0.5, -0.20), columnspacing=1.0,
-        handlelength=2.4, handletextpad=0.55,
-    )
-    fig.subplots_adjust(left=.13, right=.98, top=.88, bottom=.31)
+    expected_lambdas = {float(r["lambda"]) for r in contrasts_l if r["contrast"] == "HLS-B_minus_P1"}
+    if not {0.0, 1.0}.issubset(expected_lambdas):
+        raise ValueError("The paired-contrast CSV must include lambda=0 and lambda=1.")
+    for ax, profile_id in zip(axes, profile_ids):
+        ax.axhspan(-.0042, 0, color="#eeeeee", zorder=0)
+        for classifier_id in classifier_ids:
+            condition = next(
+                r["condition"] for r in contrasts_l
+                if r["classifier_id"] == classifier_id and r["profile_id"] == profile_id
+            )
+            subset = [
+                r for r in contrasts_l
+                if r["condition"] == condition and r["contrast"] == "HLS-B_minus_P1"
+            ]
+            subset.sort(key=lambda r: float(r["lambda"]))
+            values = {float(r["lambda"]): float(r["mean_difference"]) for r in subset}
+            intercept, endpoint = values[0.0], values[1.0]
+            slope = endpoint - intercept
+            residual = max(abs(y - (intercept + slope * x)) for x, y in values.items())
+            if residual > 1e-12:
+                raise ValueError(f"Mean contrast is not linear in lambda for {condition}: {residual}")
+            crossing = -intercept / slope
+            if not 0 <= crossing <= .20:
+                raise ValueError(f"Crossing outside plotted range for {condition}: {crossing}")
+            x = np.linspace(0, .20, 101)
+            y = intercept + slope * x
+            ax.plot(
+                x, y, color=classifier_colors[classifier_id],
+                linestyle=classifier_styles[classifier_id], linewidth=1.9, zorder=3,
+            )
+            ax.plot(
+                crossing, 0, marker="o", markersize=4.2,
+                markerfacecolor=classifier_colors[classifier_id],
+                markeredgecolor="white", markeredgewidth=.65, zorder=4,
+            )
+        ax.axhline(0, color="#555555", linewidth=.9, zorder=2)
+        ax.set_title(profile_labels[profile_id], fontsize=10, fontweight="bold", pad=7)
+        ax.set_xlim(0, .20)
+        ax.set_xticks([0, .05, .10, .15, .20], labels=["0.00", "0.05", "0.10", "0.15", "0.20"])
+        tick_labels = ax.get_xticklabels()
+        if profile_id == profile_ids[0]:
+            tick_labels[-1].set_ha("right")
+        else:
+            tick_labels[0].set_ha("left")
+        ax.set_ylim(-.0042, .0047)
+        ax.set_yticks([-.004, -.002, 0, .002, .004])
+        ax.tick_params(axis="both", labelsize=8.5, length=3, pad=3)
+        ax.grid(axis="both", color="#d9d9d9", linewidth=.65, zorder=1)
+        ax.text(.196, .00345, "HLS-B higher", ha="right", va="center", fontsize=7.8, color="#555555")
+        ax.text(.196, -.00335, "P1 higher", ha="right", va="center", fontsize=7.8, color="#555555")
+        ax.set_xlabel(r"Weight of the quality-adjusted metric, $\lambda$", fontsize=8.8, labelpad=5)
+    axes[0].set_ylabel(r"Mean difference, HLS-B $-$ P1", fontsize=8.8, labelpad=5)
+    fig.subplots_adjust(left=.105, right=.985, top=.79, bottom=.17, wspace=.08)
     fig.savefig(output_dir / "figure_B_hlsb_minus_p1_lambda.pdf",
                 bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(output_dir / "figure_B_hlsb_minus_p1_lambda.svg",

@@ -1,4 +1,3 @@
-
 \section{Integrated SOCTRA--HLS Framework}
 \label{sec:integrated_framework}
 
@@ -20,19 +19,20 @@ q_{\mathrm{spec}}(\theta)
 (1-\pi)p_{\mathrm{FA}}(\theta).
 \end{equation}
 
-The first term represents alerts correctly routed to specialized investigation, while the second represents alerts unnecessarily assigned to specialized work because of false-positive recommendations. Both consume senior analyst capacity in the simulated organization.
+The first term represents alerts correctly routed to specialized investigation, while the second represents alerts unnecessarily assigned to specialized work because of false-positive recommendations. Both consume L2 analyst capacity in the simulated organization.
 
 Because the reference prevalence is very low, false positives dominate the specialized workload. Under the three SOCTRA-derived classifier operating points considered, the expected numbers of specialized investigations per 1,000 alerts are approximately 46 for LightGBM, 75 for LSEnsemble, and 16 for Bayesian MLP. Thus, classifiers with different detection--false-alarm trade-offs generate substantially different demands on the same human resources.
+
 
 Figure~\ref{fig:framework} illustrates this connection. Each alert receives a single triage recommendation, which is assumed to be accepted automatically. The resulting investigation enters a shared queue, from which eligible analysts select work according to D1, P1, or HLS-B. Each alert receives exactly one investigation.
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=0.96\textwidth]
-{soctra_hls_integrated_architecture.pdf}
-\caption{Integrated SOCTRA--HLS service model. Empirical SOCTRA-derived classifier operating points determine the routing of synthetic investigations, while D1, P1, or HLS-B determines their assignment within a shared queue. Five junior analysts handle ordinary work, whereas three senior analysts are eligible for both ordinary and specialized investigations.}
+\includegraphics[width=0.96\textwidth]{soctra_hls_integrated_architecture.pdf}
+\caption{Integrated SOCTRA--HLS service model. Empirical SOCTRA-derived classifier operating points determine the routing of synthetic investigations, while D1, P1, or HLS-B determines their assignment within a shared queue. L1 analysts handle ordinary investigations, whereas L2 analysts are eligible for both ordinary and specialized investigations.}
 \label{fig:framework}
 \end{figure}
+
 
 \subsection{Workload variation and adaptive organization}
 \label{subsec:pressure-capacity}
@@ -50,6 +50,6 @@ This design allows us to investigate whether workload-adaptive selection can ben
 
 The integrated system is evaluated through both the quality and timeliness of completed investigations. The primary metric, $R/N$, combines deadline compliance with a synthetic competence-and-difficulty score. Raw SLA compliance is evaluated separately, since completing more investigations on time does not necessarily maximize the quality-weighted outcome.
 
-The analysis also examines queueing behavior and the distribution of work between ordinary and specialized investigations. In particular, false-positive recommendations consume capacity that senior analysts could otherwise devote to ordinary tasks.
+The analysis also examines queueing behavior and the distribution of work between ordinary and specialized investigations. In particular, false-positive recommendations consume capacity that L2 analysts could otherwise devote to ordinary tasks.
 
 The primary comparisons use paired simulation runs, ensuring that alternative work-selection policies face the same generated alert streams. The resulting differences characterize the behavior of the configured synthetic system, rather than the measured performance of a particular SOC.
