@@ -1,0 +1,176 @@
+% ================================================================
+% SOCTRA REAL-DATA ALERT TRIAGE
+% Based on Context-Aware Alert Triage in Security Operations Centers:
+% Escalation and Reporting Decisions under Label Inconsistency
+% No synthetic HLS-SOC performance is attributed to these classifiers.
+% ================================================================
+
+\section{AI-Assisted Alert Triage}
+\label{sec:soctra_triage}
+
+\subsection{Decision Tasks and Historical Data}
+\label{subsec:soctra_data}
+
+The SOCTRA framework~\cite{Lazaro2026SOCTRA} supports two decisions made by SOC analysts when handling security alerts. The first is \emph{escalation}, which determines whether an alert is referred for further investigation; the second is \emph{reporting}, which determines whether an alert should be communicated to the client. Both are binary classification tasks learned from historical analyst decisions. In the present organizational experiment, the standardized escalation operating point is used as a probabilistic route recommendation for one synthetic investigation. The recommendation is accepted automatically. The service model does not reproduce the historical two-stage L1-to-L2 escalation workflow, and it does not simulate client reporting.
+
+The study uses operational data collected at GMV-CERT from 24 monitored projects. After data cleaning and preprocessing, the dataset contains 63,410 alerts. The classifiers were developed and evaluated using chronologically separated training and test sets, as described in the original SOCTRA study.
+
+A major challenge is the strong class imbalance, particularly for escalation, where positive decisions account for less than 1\% of the alerts. Historical decisions may also be inconsistent, with similar or identical alerts receiving different labels. SOCTRA addresses this issue through a label-standardization procedure, described in the following subsection.
+
+Each alert contains numerical, categorical, and textual attributes describing the event and its technical characteristics. These attributes are used to construct the feature representations employed by the classifiers.
+
+For the present study, we use three classifier operating points from SOCTRA, characterized by their detection and false-alarm probabilities on the standardized-label A+C escalation task. They parameterize recommendations in a synthetic single-investigation service model. The historical positive label is an experimental proxy for specialist need; it is not independently verified ground truth for which alerts objectively require specialist work.
+
+\subsection{Feature Representation and Label Consistency}
+\label{subsec:soctra_features}
+
+The SOCTRA framework represents each alert using two complementary groups of features: intrinsic information (A) and temporal context (C).
+
+\emph{Intrinsic features (A)} describe the alert itself, including its severity, technical attributes, network information, and textual descriptions. Numerical and categorical variables are processed using standard preprocessing and encoding techniques~\cite{kotsiantis2006data,garcia2015data}. Textual information is represented using pretrained language embeddings, including the Universal Sentence Encoder~\cite{cer2018use} and GNEWS-SWIVEL20~\cite{shazeer2016swivel}. The resulting intrinsic representation contains 1,030 features.
+
+\emph{Contextual features (C)} describe the recent activity of the SOC when a new alert arrives. The underlying idea is that the relevance of an alert may depend not only on its own characteristics but also on the operational conditions in which it is handled. For example, a large number of alerts arriving within a short period may reflect a different situation from an isolated alert.
+
+To capture this information, SOCTRA examines alerts received during the preceding six hours at three levels: the analyst handling the alert, the associated client or project, and the SOC as a whole. The contextual representation summarizes recent activity using information such as the number of alerts and the time intervals between consecutive arrivals. The final representation contains six contextual features, which are combined with the intrinsic features to form the proposed A+C architecture.
+
+The six-hour observation window was selected from an exploratory comparison of different time horizons. Contextual features are calculated using information available before each alert arrives, without incorporating subsequent decisions or outcomes. They describe recent operational activity rather than directly measuring analyst workload or fatigue.
+
+A second challenge concerns the consistency of historical labels. Similar or identical alerts may have received different escalation or reporting decisions, reflecting differences in analyst judgment or changes in operational procedures. Such contradictions introduce uncertainty into supervised learning because equivalent alert descriptions may be associated with different target labels.
+
+SOCTRA addresses this problem through a label-standardization procedure based on \emph{labeling dynamics}. For alert patterns whose labels change once over time, the most recent decision is retained. When several changes occur, a weighted majority rule is used to determine the standardized label. Analyst experience and historical activity can contribute to these weights, providing additional information about the reliability of previous decisions.
+
+The standardized labels provide a more consistent reference for training and evaluating the classifiers. Since standardization modifies the target labels, results obtained with original and standardized labels are evaluated separately. In this study, the standardized-label results provide the main reference for the proposed A+C architecture.
+
+\subsection{Cost-Sensitive Classification and Evaluation}
+\label{subsec:soctra_costs}
+
+SOCTRA compares several classification methods, including logistic regression, random forests~\cite{breiman2001random}, LightGBM~\cite{ke2017lightgbm}, XGBoost~\cite{chen2016xgboost}, and two approaches developed in our previous research: Bayesian MLP~\cite{lazaro2018bayes} and Label-Switching Ensemble (LSEnsemble)~\cite{gutierrez2020symmetric,gutierrez2023optimum}.
+
+Bayesian MLP is a neural network classifier trained by minimizing an estimate of the Bayes classification risk, obtained using unidimensional Parzen windows. LSEnsemble follows a different approach: it combines classifiers trained with modified class labels to address class imbalance and asymmetric classification costs. The method uses label-switching strategies together with corrected Bayesian decision thresholds. In the SOCTRA experiments, LSEnsemble was evaluated with 31 base classifiers under different configurations.
+
+These methods were evaluated using the feature representations and label definitions described above. Model configuration and selection were performed using training and validation data, while a separate chronological test set was reserved for the final evaluation.
+
+Two types of classification errors are particularly relevant to SOC operations. A \emph{false alarm} occurs when the model recommends an action that was not indicated by the reference label. A \emph{miss} occurs when the model fails to recommend an action indicated by that label. These errors can have different consequences: failing to escalate an important alert may delay further investigation, whereas unnecessary escalations may consume additional analyst resources.
+
+Let $p_{\mathrm D}$ denote the probability of detection, $p_{\mathrm{FA}}$ the false-alarm probability, and $p_{\mathrm M}=1-p_{\mathrm D}$ the probability of missing a positive case. Classification performance is evaluated using the normalized Bayes cost and its complementary benefit:
+
+\begin{equation}
+\label{eq:soctra_bayes}
+\overline{C}_{\mathrm B}
+=\overline{c}_{\mathrm{FA}}p_{\mathrm{FA}}
++\overline{c}_{\mathrm M}p_{\mathrm M},
+\qquad
+\overline{B}_{\mathrm B}=1-\overline{C}_{\mathrm B},
+\qquad
+\overline{c}_{\mathrm{FA}}+\overline{c}_{\mathrm M}=1.
+\end{equation}
+
+The coefficients $\overline{c}_{\mathrm{FA}}$ and $\overline{c}_{\mathrm M}$ determine the relative importance assigned to false alarms and missed detections. With equal costs, $\overline{c}_{\mathrm{FA}}=\overline{c}_{\mathrm M}=0.5$, the normalized Bayes benefit becomes the balanced accuracy:
+
+\begin{equation}
+\label{eq:soctra_ba}
+\mathrm{BA}
+=\frac{p_{\mathrm D}+(1-p_{\mathrm{FA}})}{2}.
+\end{equation}
+
+Balanced accuracy gives equal importance to detecting positive cases and correctly rejecting negative ones, making it particularly useful for highly imbalanced problems such as escalation.
+
+In addition to symmetric costs, SOCTRA evaluates asymmetric settings reflecting the different priorities of its two decisions. For escalation, missing a required escalation is assigned three times the cost of an unnecessary escalation. For reporting, an unnecessary report is assigned twice the cost of a missed report. These cost ratios represent decision priorities rather than measured economic costs. They allow us to explore different operating points and, consequently, different trade-offs between detection and false alarms.
+
+\subsection{Results for Escalation and Reporting}
+\label{subsec:soctra_results}
+
+The SOCTRA experiments reveal different classification requirements for escalation and reporting. In this study, we focus on standardized labels and the combined intrinsic and contextual representation ($A+C$). Results obtained with intrinsic features alone ($A$) or original labels are included as reference configurations.
+
+\paragraph{Symmetric classification costs.}
+
+Table~\ref{tab:soctra_symmetric} presents selected results obtained when missed detections and false alarms are assigned equal costs.
+
+\begin{table}[H]
+\caption{Selected SOCTRA test results with symmetric classification costs. A: intrinsic features; C: temporal context.}
+\label{tab:soctra_symmetric}
+\centering
+\begin{tabular}{llllrrr}
+\toprule
+Task & Labels & Features & Classifier & BA & $p_{\mathrm D}$ & $p_{\mathrm{FA}}$ \\
+\midrule
+Escalation & Standardized & A+C & LightGBM
+    & 0.8986 & 0.8421 & 0.0450 \\
+           & Standardized & A+C & LSEnsemble
+    & 0.8839 & 0.8421 & 0.0743 \\
+           & Standardized & A+C & Bayesian MLP
+    & 0.8444 & 0.7042 & 0.0154 \\
+           & Standardized & A & LSEnsemble
+    & 0.8751 & 0.8421 & 0.0919 \\
+           & Original & A+C & Bayesian MLP
+    & 0.8222 & 0.8500 & 0.2056 \\
+\midrule
+Reporting  & Standardized & A+C & LightGBM
+    & 0.8705 & 0.8190 & 0.0780 \\
+           & Standardized & A & LightGBM
+    & 0.8751 & 0.8279 & 0.0777 \\
+           & Original & A+C & LSEnsemble
+    & 0.7010 & 0.7331 & 0.3311 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For escalation with standardized labels, LightGBM achieves the highest balanced accuracy among the reported configurations (0.8986) using $A+C$. LSEnsemble reaches the same detection probability (0.8421), but with a higher false-alarm rate. Bayesian MLP provides a different trade-off: it substantially reduces false alarms (0.0154), at the expense of lower detection (0.7042).
+
+This distinction is important for the integrated evaluation. Although LightGBM provides the highest balanced accuracy, Bayesian MLP generates fewer false-positive recommendations. Whether this trade-off improves simulated service performance depends on workload and the senior capacity shared by ordinary and specialized investigations. These three standardized-label A+C escalation configurations are the fixed classifier operating points used in the confirmatory organizational experiments.
+
+\paragraph{Contribution of temporal context.}
+
+Figure~\ref{fig:soctra_context_task} compares LightGBM with intrinsic features alone ($A$) and with the combined representation ($A+C$), using standardized labels.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{soctra_context_task_comparison.pdf}
+\caption{Balanced accuracy of LightGBM using intrinsic features (A) and intrinsic plus contextual features (A+C), evaluated with standardized labels.}
+\label{fig:soctra_context_task}
+\end{figure}
+
+The effect of temporal context differs between the two tasks. For escalation, adding context increases balanced accuracy from 0.8643 to 0.8986, indicating that recent SOC activity provides useful information beyond the characteristics of individual alerts. For reporting, the corresponding values are 0.8751 and 0.8705, showing no improvement from the additional contextual features in this comparison.
+
+These results support the use of $A+C$ as the reference architecture for escalation. They also show that contextual information is not equally useful for every SOC decision.
+
+\paragraph{Asymmetric classification costs.}
+
+The previous results give equal importance to missed detections and false alarms. However, their operational consequences may differ. SOCTRA therefore also evaluates asymmetric costs, assigning a higher penalty to missed escalations and to unnecessary client reports.
+
+Table~\ref{tab:soctra_asymmetric} presents representative results with standardized labels. The same performance measures are used as in Table~\ref{tab:soctra_symmetric}, allowing direct comparison of the detection--false-alarm trade-offs.
+
+\begin{table}[H]
+\caption{Selected SOCTRA test results with asymmetric classification costs and standardized labels. For escalation, $\overline{c}_{\mathrm M}=3\overline{c}_{\mathrm{FA}}$; for reporting, $\overline{c}_{\mathrm{FA}}=2\overline{c}_{\mathrm M}$.}
+\label{tab:soctra_asymmetric}
+\centering
+\begin{tabular}{llllrrr}
+\toprule
+Task & Labels & Features & Classifier & BA & $p_{\mathrm D}$ & $p_{\mathrm{FA}}$ \\
+\midrule
+Escalation & Standardized & A+C & LightGBM
+    & 0.8324 & 1.0000 & 0.3351 \\
+           & Standardized & A & LSEnsemble
+    & 0.8477 & 0.9649 & 0.2695 \\
+\midrule
+Reporting  & Standardized & A+C & LSEnsemble
+    & 0.8568 & 0.7517 & 0.0381 \\
+           & Standardized & A & LSEnsemble
+    & 0.8639 & 0.7754 & 0.0476 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For escalation, assigning a higher cost to missed detections favors configurations with greater sensitivity. The selected $A+C$ LightGBM model detects all positive test cases ($p_{\mathrm D}=1.0000$), but its false-alarm probability increases to 0.3351. Thus, higher detection may come at the cost of substantially more recommendations for specialized investigation.
+
+For reporting, the higher penalty assigned to false alarms favors more conservative decisions. Both selected LSEnsemble configurations achieve false-alarm probabilities below 0.05, with lower detection than the symmetric-cost LightGBM configurations.
+
+These results illustrate how classification costs affect the operating point of each model. Importantly, the costs used during classification express relative decision priorities; they do not represent the actual investigation time or resources required by the recommended actions.
+
+\subsection{Implications for SOC Operations}
+\label{subsec:soctra_implications}
+
+The SOCTRA results show that escalation and reporting benefit from different feature representations and classification priorities. Temporal context improves the reported escalation performance, while intrinsic features alone provide strong results for reporting. More importantly, the evaluated classifiers offer different trade-offs between detection and false alarms.
+
+In the synthetic shared-queue system, these trade-offs alter the demand for senior-eligible investigations. Greater sensitivity can route more alerts to specialized work, but false-positive recommendations also consume the senior capacity available for ordinary work. Consequently, classification performance alone does not determine the simulated service outcome.
+
+To examine this interaction, Section~\ref{sec:integrated_framework} combines the empirical SOCTRA escalation operating points with a heterogeneous team that shares one queue. The three SOCTRA-derived classifier operating points correspond to standardized-label A+C escalation results; each recommendation determines one ordinary or specialized investigation. Client reporting remains outside the scope of this downstream service experiment.

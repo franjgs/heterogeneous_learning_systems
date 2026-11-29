@@ -1,0 +1,112 @@
+\section{Confirmatory and Supplementary Experimental Design}
+\label{sec:soc_experimental_design}
+
+\subsection{Confirmatory configuration and workload profiles}
+\label{subsec:confirmatory-config}
+
+The confirmatory experiment evaluates the interaction between SOCTRA-derived classifier operating points and alternative work-selection policies under temporary overload. The simulation uses the shared-queue organizational model described in Section~\ref{sec:hls_soc_model}, with fixed staffing, eligibility, service parameters, and outcome definitions.
+
+The experimental protocol was fixed before the confirmatory simulations were executed. It specifies the classifier operating points, workload profiles, policies, random seeds, statistical comparisons, and success criteria. The complete configuration and its integrity checksum are retained in the reproducibility materials.
+
+Synthetic alerts arrive at a baseline rate of approximately nine alerts per hour. Their project classes follow a fixed mixture representing the largest client groups and the remaining portfolio. Alert severity proportions are derived from the processed SOCTRA data, while arrival times and project assignments are generated synthetically. Severity and task difficulty are sampled independently, and the reference prevalence of specialist need follows the standardized SOCTRA escalation labels.
+
+Two temporary overload profiles are considered. Both begin with baseline demand, introduce a period of increased arrivals, and return to baseline operation:
+
+\begin{itemize}
+\item A shorter, more intense pulse, with arrivals increased by a factor of 4.5 for 24 hours.
+\item A longer pulse, with arrivals increased by a factor of four for 48 hours.
+\end{itemize}
+
+Both pulses begin after an initial 36-hour baseline period. Alerts are admitted over a 168-hour horizon, followed by an evaluation period extending to 336 hours to account for investigations remaining in the system.
+
+These profiles create temporary demand above the shared team's estimated processing capacity, allowing the policies to be compared during baseline, overload, and recovery. They are controlled experimental scenarios rather than reconstructions of observed SOC arrival patterns.
+
+Three fixed SOCTRA-derived classifier operating points are considered, corresponding to LightGBM, LSEnsemble, and Bayesian MLP. Their detection and false-alarm probabilities are those obtained for the standardized-label A+C escalation task under symmetric classification costs, as reported in Section~\ref{sec:soctra_triage}. The classifiers are neither retrained nor adjusted to the simulated organization.
+
+LightGBM and LSEnsemble have the same detection probability but different false-alarm rates, making their comparison informative about the resulting specialized workload. Bayesian MLP provides a contrasting operating point with lower detection and fewer false alarms. Because both probabilities change, its comparison cannot isolate the effect of either classification error.
+
+
+\subsection{Paired simulation design}
+\label{subsec:paired-design}
+
+The confirmatory design combines two workload profiles, three classifier operating points, and three work-selection policies: D1, P1, and HLS-B. Each combination is evaluated using 100 random seeds, resulting in 1,800 simulation episodes.
+
+Policy comparisons use a paired design. Within each workload-profile and classifier condition, all three policies process exactly the same generated alert stream. Arrival times, project classes, severity, task difficulty, reference specialist need, and triage recommendations are identical across policies.
+
+Consequently, differences in outcomes reflect the work-selection policies operating on a common workload rather than differences between independently generated alert populations.
+
+The experimental unit for statistical comparisons is the seed block within each profile--classifier condition. Each condition therefore provides 100 paired observations, not 300 independent policy observations. The complete factorial contains 1,800 episodes, but this total must not be interpreted as the sample size of an individual policy contrast.
+
+The confirmatory seeds were selected separately from the five exploratory seeds used to nominate the two overload profiles and were checked against the archived experimental records. Their identifiers and the corresponding validation records are preserved in the reproducibility materials.
+
+
+\subsection{Confirmatory hypotheses and statistical analysis}
+\label{subsec:confirmatory-hypotheses}
+
+The primary hypothesis examines whether workload-adaptive selection improves the synthetic quality-and-punctuality outcome, $R/N$, over both fixed policies. The primary experimental condition uses the LightGBM operating point under the shorter, more intense overload profile.
+
+For each paired seed $j$, the improvements of HLS-B over D1 and P1 are defined as
+
+\[
+d_{j,D}
+=
+(R/N)_{j,\mathrm{HLS-B}}
+-
+(R/N)_{j,\mathrm{D1}},
+\]
+
+\[
+d_{j,P}
+=
+(R/N)_{j,\mathrm{HLS-B}}
+-
+(R/N)_{j,\mathrm{P1}}.
+\]
+
+The joint hypothesis requires both population mean improvements to be positive. This is evaluated through an intersection-union test consisting of two one-sided paired $t$-tests. The joint hypothesis is supported only if both component null hypotheses are rejected at the prespecified significance level of $\alpha=0.05$.
+
+This procedure directly tests the intended claim: HLS-B must outperform both fixed policies, not merely one of them. The intersection-union structure does not require dividing the significance level between its two components.
+
+The remaining five profile--classifier conditions are confirmatory secondary comparisons. The same joint test is applied to each condition, and Holm's step-down procedure controls the familywise error rate across the five secondary joint hypotheses.
+
+For each comparison, paired mean differences and two-sided 95\% confidence intervals are reported. The joint $p$-value is defined as the larger of the two component $p$-values, reflecting the requirement that both improvements must be supported.
+
+As a complementary assessment of uncertainty, percentile bootstrap confidence intervals are computed using 10,000 resamples of the paired seed blocks. The same resampled seed indices are used across policy comparisons to preserve the experimental pairing. Resampling is performed at the seed-block level rather than at the individual-alert level.
+
+The primary and secondary hypotheses, significance criteria, and multiplicity correction were fixed before the confirmatory results were examined.
+
+
+\subsection{Outcome accounting and experimental validation}
+\label{subsec:outcome-accounting}
+
+The primary outcome is the synthetic $R/N$ metric defined in Equation~\ref{eq:rn-shared}. It combines modeled competence and task difficulty with completion before the investigation deadline. Every admitted alert contributes to the denominator, including late or unfinished investigations.
+
+Raw SLA compliance is evaluated separately as the fraction of admitted alerts completed within their deadlines. Late completion and unfinished investigations at the evaluation cutoff are distinguished to avoid confusing deadline violations with unresolved work.
+
+The simulation implementation was subjected to consistency checks before the statistical analysis. These checks verified that policies received identical alert streams within paired blocks, that each alert generated exactly one investigation, and that assignments respected analyst eligibility and non-overlapping service.
+
+Additional checks covered deadline accounting, outcome denominators, random-seed separation, and reproducibility. All prespecified confirmatory validation checks passed, and per-seed outcomes and policy-mode transitions were retained for audit.
+
+The statistical analysis quantifies differences between policies conditional on the configured simulation model. Its confidence intervals describe variability across generated seed blocks; they do not incorporate uncertainty in the empirical SOCTRA operating points, the assumed organizational parameters, or the model structure. These sources of uncertainty remain distinct from Monte Carlo variability.
+
+
+\subsection{Supplementary load and operating-regime analysis}
+\label{subsec:load-sensitivity-design}
+
+A separate supplementary experiment investigates how policy performance varies with workload intensity and duration beyond the two confirmatory scenarios. This analysis uses the same organizational model, policies, LightGBM operating point, and outcome definitions, but employs a new set of 100 paired seeds.
+
+Two complementary types of demand are examined.
+
+First, stationary-load experiments maintain a constant arrival intensity throughout the admission period. Four load levels are tested, ranging from the baseline to approximately the estimated shared-team processing capacity. These experiments characterize the response of the fixed and adaptive policies as sustained demand increases.
+
+Second, transient-load experiments introduce temporary overloads of different intensities and durations. Five peak-load factors are combined with four pulse durations, producing 20 experimental conditions. Each pulse begins after the initial baseline period and is followed by a return to baseline demand.
+
+Together, the four stationary and 20 transient conditions produce 24 workload scenarios. Each is evaluated with the three policies and 100 paired seeds, for a total of 7,200 supplementary simulation episodes.
+
+Within each condition, all policies share identical generated alerts. Across load conditions, the workload construction preserves the underlying alert attributes and recommendation marks while modifying arrival times. This permits differences in demand intensity to be examined without independently resampling alert characteristics for every condition.
+
+The stationary analysis ends near the reference processing capacity. Higher sustained loads were excluded after feasibility runs showed that the computational cost of D1's candidate ranking became prohibitive as the queue accumulated. The transient experiments nevertheless include higher peak intensities because demand subsequently returns to baseline.
+
+The supplementary comparisons are exploratory and separate from the confirmatory hypothesis family. Mean outcomes and paired confidence intervals are reported for individual conditions, without adjustment for multiple comparisons across the operating-regime grid.
+
+The resulting maps therefore describe changes in the relative performance of the policies within the tested conditions. They are not intended to establish universal policy dominance or a statistically confirmed operating boundary.

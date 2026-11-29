@@ -1,0 +1,103 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{AI-Assisted Triage in Security Operations Centers}
+
+Security Operations Centers (SOCs) must investigate large volumes of alerts with limited analyst time. This has motivated research on alert fatigue, automated triage, and decision support~\cite{Vielberth20,Tariq25}. Early learning-to-rank approaches helped direct analysts towards alerts considered more relevant for investigation~\cite{Bierma16}. More recent systems, such as That Escalated Quickly (TEQ) and Automated Alert Classification and Triage (AACT), use historical operational records to support alert classification and prioritization~\cite{Gelman23,Turcotte25}.
+
+Another research direction concerns the representation of security events. Context2Vector incorporates contextual information into event representations, while DEEPCASE analyzes event sequences to identify related activity~\cite{Liu22,Ede22}. AlertPro uses contextual evidence to prioritize alerts associated with multistage attacks~\cite{Wang24}, and ContextBuddy investigates how contextual information can support analysts during investigations~\cite{Singh25}.
+
+Together, these studies illustrate two complementary approaches to automated SOC triage: learning alert relevance from historical decisions and enriching alert representations with contextual or sequential information. Both seek to improve the information available for classification and prioritization. However, their predictive evaluations do not, by themselves, establish how the resulting recommendations interact with heterogeneous analyst capacity and investigation deadlines.
+
+SOC classification also faces challenges related to class imbalance and inconsistent historical labels. Important events may represent only a small proportion of recorded alerts, making conventional accuracy insufficient for characterizing detection performance~\cite{he2009learning,Ndichu23}. Cost-sensitive classification and class-conditional performance measures help describe the trade-off between missed detections and false alarms~\cite{Ling10,he2009learning}. Historical analyst decisions may also be inconsistent, introducing uncertainty into supervised learning. Improving label consistency can support classification, although standardized labels do not necessarily represent independently verified ground truth.
+
+Automation does not eliminate the role of human analysts. Research on human--AI teaming in SOCs emphasizes the integration of automated recommendations into operational workflows~\cite{Baruwal24}, while studies of automation bias caution against assuming that decision support necessarily improves human performance~\cite{Tilbury24}. Learning-to-defer approaches investigate when decisions should involve human expertise~\cite{Jalalvand2026Defer}. These contributions address the interaction between automated and human decisions. A complementary question concerns how the resulting investigations should be organized when analysts have different competencies, eligibility constraints, and limited availability.
+
+
+\subsection{AI-Assisted Triage and Human Workload in Other Domains}
+
+The interaction between automated decisions and human workload has also been investigated outside cybersecurity. F\"ugener et al.~\cite{Fugener2025} examine how artificial intelligence can complement human work and how task allocation affects human--AI collaboration. Alves et al.~\cite{Alves2024} study cost-sensitive learning to defer to multiple human experts under workload constraints, considering both decision quality and limited expert capacity. These contributions illustrate the importance of accounting for human resources when evaluating AI-assisted decision systems.
+
+Financial fraud detection and anti-money laundering (AML) provide related examples. Automated monitoring systems identify potentially suspicious transactions, many of which require further investigation. Nesvijevskaia et al.~\cite{Nesvijevskaia2021Fraud} examine the trade-off between predictive accuracy and interpretability in fraud detection. Halford et al.~\cite{Halford2025AML} develop a machine-learning scoring model to support the selection of transactions for further investigation. These studies illustrate how predictive systems can assist investigative decisions, although classification performance alone does not characterize the resources required to process the resulting alerts.
+
+Healthcare provides further evidence of the interaction between automated prioritization and downstream workload. Ancker et al.~\cite{Ancker2017} investigate how workload, work complexity, and repeated notifications contribute to alert fatigue in clinical decision support. In radiology, Baltruschat et al.~\cite{Baltruschat2021Radiology} use workflow simulation to evaluate AI-assisted prioritization of chest radiographs, considering the potential benefits and delays associated with classification-based prioritization.
+
+More directly related to our approach, Thompson et al.~\cite{Thompson2024Queueing} apply queueing theory to examine the waiting-time consequences of AI-assisted radiology triage. Their analysis connects classifier false-positive and false-negative rates with arrival intensity, processing capacity, and service delays. Baruah and Rathore~\cite{Baruah2026Radiology} further investigate radiology worklist prioritization by combining calibrated classifier scores with discrete-event simulation.
+
+These contributions demonstrate the value of evaluating automated triage through its downstream service consequences. Our study extends this perspective by examining how classifier operating points interact with heterogeneous analyst eligibility and alternative work-selection policies when ordinary and specialized investigations compete for shared resources.
+
+
+\subsection{Heterogeneous Work Organization and Adaptive Policies}
+
+The organization of human investigations is closely related to research on heterogeneous service systems. Skill-based routing addresses the assignment of different job classes to resources with overlapping but non-identical capabilities~\cite{ChenDongShi2020}. Deadline-aware dispatching considers the consequences of waiting and late completion, particularly when service resources differ in processing speed~\cite{HyytiaRighter2016}.
+
+These approaches represent different priorities in resource allocation. Assigning an investigation to a highly competent analyst may improve its expected quality, whereas prioritizing urgent tasks may increase the proportion completed within their deadlines. Their relative effectiveness depends on workload, resource availability, and the selected performance objective.
+
+SOC-specific research has also examined organizational effectiveness. Agyepong et al.~\cite{Agyepong2023Analyst} propose a structured methodology for evaluating SOC analyst performance, emphasizing that effectiveness involves more than the number of processed alerts. Shah et al.~\cite{Shah2018CSOC} investigate dynamic resource decisions in cybersecurity operations under changing conditions, including variations in alert arrivals and analyst availability.
+
+Adaptive service policies provide a further perspective. A selection rule that performs well under moderate demand may become less effective during congestion. Hysteresis-based switching has been studied in queueing systems as a mechanism for avoiding excessive changes between operating modes~\cite{Chan2016Hysteresis}.
+
+Our Workload-Adaptive Policy Selection (WAPS) follows this general principle by switching between competence-oriented and deadline-oriented selection according to recent demand. Rather than introducing a new learning algorithm, it combines two fixed work-selection rules. We investigate how these policies perform under different classifier operating points and workload conditions within a fixed heterogeneous team.
+
+
+\subsection{Research Gap and Positioning}
+
+Previous research has examined automated triage, human--AI decision allocation, and the management of heterogeneous service resources. Studies in radiology have also investigated how classification errors affect downstream workload and waiting times. However, the combined effects of classifier detection--false-alarm trade-offs, heterogeneous analyst eligibility, and workload-dependent investigation selection remain less extensively characterized.
+
+This interaction is particularly relevant when ordinary and specialized investigations compete for shared resources. In such systems, the consequences of classification errors depend not only on the number of additional investigations but also on how the available team selects and processes them under changing demand.
+
+
+Table~\ref{tab:related_work_comparison} summarizes the main focus of representative studies. The comparison distinguishes classification-oriented triage, workload-constrained decision allocation, queueing-based service evaluation, and dynamic resource organization.
+
+\begin{table}[H]
+\caption{Representative studies on AI-assisted triage and human work organization.}
+\label{tab:related_work_comparison}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{.24\textwidth}
+>{\raggedright\arraybackslash}p{.22\textwidth}
+>{\raggedright\arraybackslash}p{.28\textwidth}
+>{\raggedright\arraybackslash}p{.18\textwidth}
+@{}}
+\toprule
+Study (domain) & AI component & Human organization & Evaluation focus \\
+\midrule
+
+Gelman et al.~\cite{Gelman23} (SOC)
+& Alert prioritization
+& Analyst investigations
+& Actionability \\
+
+Alves et al.~\cite{Alves2024} (human--AI)
+& Learning to defer
+& Workload-constrained experts
+& Decision cost \\
+
+Thompson et al.~\cite{Thompson2024Queueing} (radiology)
+& AI-assisted triage
+& Radiologist capacity
+& Waiting times \\
+
+Baruah and Rathore~\cite{Baruah2026Radiology} (radiology)
+& Calibrated risk scores
+& Worklist prioritization
+& Review delay \\
+
+Shah et al.~\cite{Shah2018CSOC} (SOC)
+& Decision support
+& Dynamic resource allocation
+& Resource use \\
+
+\textbf{This work (SOC)}
+& \textbf{Empirical triage rates}
+& \textbf{Shared junior/senior team; D1, P1, HLS-B}
+& \textbf{$R/N$, SLA, specialist workload} \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+The present study addresses this interaction by combining empirical SOCTRA-derived classifier operating points with a synthetic shared-queue model of heterogeneous analysts. We compare fixed and workload-adaptive selection policies using paired simulation experiments, distinguishing quality-weighted performance, deadline compliance, and specialist workload. The objective is to characterize the behavior of this integrated system under controlled conditions, rather than to validate an operational staffing or dispatch policy for a particular SOC.

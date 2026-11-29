@@ -1,0 +1,5 @@
+# V2 execution-mode restart record
+
+The first V2 attempt used the frozen config and seed range `900000101`–`900000200`, but ran sequentially. It was stopped after the last printed progress counter of 300/2,500 seed-cells (900/7,500 policy episodes) because the elapsed-time estimate was high. The process wrote no result or shard file, and only counters—not policy outcomes—were displayed or inspected.
+
+The exact same config, seeds, condition grid, simulator and estimands are restarted with four process shards. This is an execution-mode change only: each independent seed×condition block creates one marked alert trace and then executes D1, P1 and HLS-B serially on that identical trace. A block is an indivisible shard unit; seeds are neither reassigned nor counted twice. Workers write four shard files, which are merged only after all workers complete. Merge checks require exact expected block and policy-row key sets, no duplicates, same-trace identity and all episode validation checks. The partial sequential attempt is discarded and contributes no observations to the final artifact.

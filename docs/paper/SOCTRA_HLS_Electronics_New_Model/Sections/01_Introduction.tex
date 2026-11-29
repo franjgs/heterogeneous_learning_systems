@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Artificial intelligence is increasingly used to support human decision-making in systems that must process large volumes of incoming information~\cite{Lai2021,Fugener2025}. Automated classifiers can identify cases requiring further attention and recommend actions to human experts. However, their effectiveness depends not only on predictive performance but also on the organization's ability to handle the resulting workload. When human resources are limited, competencies differ, and service deadlines are strict, classification errors can affect the performance of the entire system.
+
+This interaction is particularly relevant when important cases are rare and require specialized human intervention, as in fraud investigation, clinical triage, and cybersecurity operations. Increasing classifier sensitivity may also increase false-positive recommendations, placing unnecessary demand on specialized human resources.
+Consequently, improvements in classification performance do not necessarily translate into better collective service outcomes.
+
+Security Operations Centers (SOCs) provide a relevant setting for investigating this problem. SOC analysts must process large volumes of security alerts, often across multiple clients, while working under time constraints and with different levels of expertise. Unnecessary investigations consume analyst capacity and may delay the handling of important security events, contributing to alert fatigue and reduced operational effectiveness~\cite{Tariq25,Vielberth20}.
+
+Machine learning has been applied to alert classification, prioritization, and escalation decisions~\cite{Gelman23,Turcotte25}. These approaches are commonly evaluated using detection and false-alarm probabilities. Although such measures characterize predictive performance, they do not directly describe the consequences of automated recommendations for analyst workload, queue congestion, or deadline compliance. Understanding these consequences requires evaluating automated triage and human work organization as interconnected parts of the same system.
+
+The SOCTRA framework~\cite{Lazaro2026SOCTRA} addresses alert escalation and client-reporting decisions using historical SOC data. It evaluates alternative classifiers, feature representations, label-standardization procedures, and classification costs. The resulting classifier operating points exhibit different detection--false-alarm trade-offs, particularly for escalation, where positive cases are rare. However, these results do not establish how the corresponding recommendations affect downstream investigation capacity or service performance.
+
+A complementary research direction concerns the allocation of investigations among analysts with different competencies and processing capabilities. Two fixed work-selection policies provide alternative approaches: D1 combines competence-aware selection with task urgency, whereas P1 prioritizes investigations according to predicted deadline slack. Workload-Adaptive Policy Selection (WAPS), denoted HLS-B, switches between these policies in response to recent arrival intensity. The supervisor does not retrain the classifiers or learn new dispatch rules from investigation outcomes.
+
+This study integrates empirical SOCTRA-derived classifier operating points with a synthetic model of heterogeneous SOC analysts. Automated triage determines whether an alert is recommended for ordinary or specialized investigation, while the organizational policies determine how the resulting work is selected from a shared queue. The model assumes automatic acceptance of recommendations and one investigation per alert. This controlled setting allows us to examine how classification errors, shared specialist capacity, and workload-dependent selection jointly influence service outcomes.
+
+The central research question is whether adaptive work selection improves collective performance over fixed competence-oriented and deadline-oriented policies under changing demand. We investigate this question through paired simulation experiments that combine different classifier operating points with temporary overload profiles. The primary outcome, $R/N$, measures deadline-compliant completion weighted by a synthetic competence-and-difficulty score. Raw service-level agreement (SLA) compliance is evaluated separately.
+
+The confirmatory results show that HLS-B achieves higher mean $R/N$ than either fixed policy across the tested conditions. However, P1 consistently achieves the highest raw SLA compliance. The phase-level results suggest that the advantage of HLS-B is associated with the complementary behavior of the fixed policies under baseline, overload, and recovery conditions. Supplementary experiments further characterize how these relationships change with workload intensity and duration.
+
+The main contributions of this work are:
+
+\begin{enumerate}
+
+\item \textbf{Integrated evaluation of automated triage and heterogeneous human resources.}
+We connect empirical classifier detection and false-alarm rates with a shared-queue investigation model, enabling the analysis of how automated recommendations affect specialist workload and collective service performance.
+
+\item \textbf{Confirmatory comparison of fixed and adaptive work-selection policies.}
+Using paired simulation experiments and prespecified statistical tests, we evaluate whether workload-adaptive selection improves the modeled quality-and-punctuality outcome across different classifier operating points and overload conditions.
+
+\item \textbf{Characterization of performance trade-offs and operating regimes.}
+We examine the complementary behavior of competence-oriented and deadline-oriented selection, distinguish quality-weighted performance from raw SLA compliance, and investigate how relative policy performance changes with workload intensity and duration.
+
+\end{enumerate}
+
+The empirical SOCTRA operating points are derived from historical analyst decisions at GMV-CERT. The organizational model, staffing, workload profiles, competence scores, and service outcomes are synthetic. The results therefore characterize the behavior of the integrated model rather than the measured performance of GMV-CERT or any other operational SOC.
+
+The remainder of the paper is organized as follows. Section~\ref{sec:related_work} reviews related research, and Section~3 summarizes the SOCTRA framework. Sections~\ref{sec:hls_soc_model} and~\ref{sec:soc_experimental_design} describe the organizational model and experimental design. Section~\ref{sec:integrated_framework} presents their integration, while Section~\ref{sec:integrated_results} reports the results. Sections~\ref{sec:discussion} and~\ref{sec:conclusions} discuss their implications and conclusions.

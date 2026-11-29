@@ -1,0 +1,55 @@
+
+\section{Integrated SOCTRA--HLS Framework}
+\label{sec:integrated_framework}
+
+\subsection{From automated triage to human workload}
+\label{subsec:triage-service-interface}
+
+The integrated framework connects automated alert triage with the organization of human investigations. SOCTRA-derived classifier operating points determine the probabilities of recommending ordinary or specialized investigation, while HLS determines how the resulting work is distributed among analysts with different competencies and eligibility constraints.
+
+The two components have distinct origins. SOCTRA provides classification performance measured on historical GMV-CERT data, whereas HLS represents a configurable synthetic organization. The integration uses the empirical classifier operating points, without reproducing the operational organization or individual alert records of GMV-CERT.
+
+The link between classification and workload can be expressed directly. For a classifier configuration $\theta$, let $p_{\mathrm D}(\theta)$ and $p_{\mathrm{FA}}(\theta)$ denote its detection and false-alarm probabilities, and let $\pi$ denote the reference prevalence of alerts requiring specialized investigation. The expected fraction of alerts routed to specialized work is
+
+\begin{equation}
+\label{eq:recommendation-fraction}
+q_{\mathrm{spec}}(\theta)
+=
+\pi p_{\mathrm D}(\theta)
++
+(1-\pi)p_{\mathrm{FA}}(\theta).
+\end{equation}
+
+The first term represents alerts correctly routed to specialized investigation, while the second represents alerts unnecessarily assigned to specialized work because of false-positive recommendations. Both consume senior analyst capacity in the simulated organization.
+
+Because the reference prevalence is very low, false positives dominate the specialized workload. Under the three SOCTRA-derived classifier operating points considered, the expected numbers of specialized investigations per 1,000 alerts are approximately 46 for LightGBM, 75 for LSEnsemble, and 16 for Bayesian MLP. Thus, classifiers with different detection--false-alarm trade-offs generate substantially different demands on the same human resources.
+
+Figure~\ref{fig:framework} illustrates this connection. Each alert receives a single triage recommendation, which is assumed to be accepted automatically. The resulting investigation enters a shared queue, from which eligible analysts select work according to D1, P1, or HLS-B. Each alert receives exactly one investigation.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]
+{soctra_hls_integrated_architecture.pdf}
+\caption{Integrated SOCTRA--HLS service model. Empirical SOCTRA-derived classifier operating points determine the routing of synthetic investigations, while D1, P1, or HLS-B determines their assignment within a shared queue. Five junior analysts handle ordinary work, whereas three senior analysts are eligible for both ordinary and specialized investigations.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Workload variation and adaptive organization}
+\label{subsec:pressure-capacity}
+
+The effectiveness of a work-selection policy may depend on the relationship between incoming workload and available processing capacity. Under moderate demand, competence-oriented selection can favor task--analyst suitability. During overload, deadline-oriented selection may become more effective by prioritizing investigations at risk of late completion.
+
+The experimental demand profiles therefore alternate between baseline operation, temporary overload, and recovery. Both confirmatory overload profiles exceed the estimated shared-team processing capacity, but differ in intensity and duration.
+
+HLS-B responds to these changes through WAPS, switching between D1 and P1 according to recent arrival intensity. Importantly, the two overload profiles have different relationships to the controller's upper switching threshold: one exceeds it nominally, while the other remains slightly below it. Since the controller relies on an observed rolling arrival rate, switching also depends on stochastic fluctuations and the duration of the overload.
+
+This design allows us to investigate whether workload-adaptive selection can benefit from the complementary behavior of the fixed policies across different demand phases.
+
+\subsection{System-level evaluation}
+\label{subsec:integrated-estimands}
+
+The integrated system is evaluated through both the quality and timeliness of completed investigations. The primary metric, $R/N$, combines deadline compliance with a synthetic competence-and-difficulty score. Raw SLA compliance is evaluated separately, since completing more investigations on time does not necessarily maximize the quality-weighted outcome.
+
+The analysis also examines queueing behavior and the distribution of work between ordinary and specialized investigations. In particular, false-positive recommendations consume capacity that senior analysts could otherwise devote to ordinary tasks.
+
+The primary comparisons use paired simulation runs, ensuring that alternative work-selection policies face the same generated alert streams. The resulting differences characterize the behavior of the configured synthetic system, rather than the measured performance of a particular SOC.

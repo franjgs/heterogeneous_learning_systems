@@ -1,0 +1,243 @@
+\section{Confirmatory and Supplementary Results}
+\label{sec:integrated_results}
+
+\subsection{Primary test and effect estimates}
+\label{subsec:primary-results}
+
+In the primary confirmatory condition, HLS-B achieves higher mean $R/N$ than both the competence-oriented D1 policy and the deadline-oriented P1 policy. The paired improvements are approximately 0.031 and 0.027, respectively. Both comparisons satisfy the prespecified intersection-union test (joint $p<0.001$), with paired 95\% confidence intervals excluding zero.
+
+Table~\ref{tab:rn-means} summarizes mean $R/N$ across all six confirmatory conditions. HLS-B achieves the highest mean in every tested combination of SOCTRA-derived classifier operating point and overload profile.
+
+\begin{table}[ht]
+\caption{Mean $R/N$ across 100 paired seeds per profile-classifier condition. Higher values indicate a higher synthetic quality-and-punctuality composite under the specified model.}
+\label{tab:rn-means}
+\centering
+\begin{tabular}{llrrr}
+\toprule
+Pulse profile & Classifier & D1 & P1 & HLS-B\\
+\midrule
+4.5-fold / 24 h & LightGBM A+C & 0.5844 & 0.5886 & \textbf{0.6153}\\
+4.5-fold / 24 h & LSEnsemble A+C & 0.5848 & 0.5902 & \textbf{0.6161}\\
+4.5-fold / 24 h & Bayesian MLP A+C & 0.5841 & 0.5873 & \textbf{0.6145}\\
+4-fold / 48 h & LightGBM A+C & 0.5161 & 0.5225 & \textbf{0.5421}\\
+4-fold / 48 h & LSEnsemble A+C & 0.5172 & 0.5231 & \textbf{0.5417}\\
+4-fold / 48 h & Bayesian MLP A+C & 0.5171 & 0.5214 & \textbf{0.5420}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:primary-outcomes} illustrates the policy outcomes for the two confirmatory overload profiles under LightGBM. It also highlights the different rankings obtained when performance is assessed using $R/N$ or raw SLA compliance.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]
+{soctra_hls_confirmatory_primary.pdf}
+\caption{LightGBM A+C outcomes by policy for the two confirmatory pulse profiles. The left panel shows mean synthetic $R/N$; the right panel shows raw on-time SLA. Points represent means across 100 paired seed blocks, with marginal 95\% $t$ confidence intervals. Confirmatory comparisons use paired seed-level differences rather than marginal intervals.}
+\label{fig:primary-outcomes}
+\end{figure}
+
+
+\subsection{Raw SLA and resolution status}
+\label{subsec:sla-results}
+
+The ranking changes when performance is measured solely by deadline compliance. P1 achieves the highest raw SLA rate in every confirmatory condition, although its advantage over HLS-B is small. The corresponding results are reported in Table~\ref{tab:sla-means}.
+
+This difference is central to interpreting the experiment. P1 prioritizes timely completion, whereas $R/N$ also rewards the modeled competence and difficulty of completed investigations. Consequently, HLS-B's superiority on $R/N$ does not imply superiority in raw SLA compliance.
+
+\begin{table}[ht]
+\caption{Raw SLA rate across 100 paired seeds per condition. SLA is the percentage of admitted alerts completed by both their absolute deadline and the evaluation cutoff.}
+\label{tab:sla-means}
+\centering
+\begin{tabular}{llrrr}
+\toprule
+Pulse profile & Classifier & D1 (\%) & P1 (\%) & HLS-B (\%)\\
+\midrule
+4.5-fold / 24 h & LightGBM A+C & 84.67 & \textbf{90.23} & 90.07\\
+4.5-fold / 24 h & LSEnsemble A+C & 84.65 & \textbf{90.25} & 90.06\\
+4.5-fold / 24 h & Bayesian MLP A+C & 84.70 & \textbf{90.26} & 90.05\\
+4-fold / 48 h & LightGBM A+C & 74.29 & \textbf{79.20} & 78.93\\
+4-fold / 48 h & LSEnsemble A+C & 74.43 & \textbf{79.14} & 78.83\\
+4-fold / 48 h & Bayesian MLP A+C & 74.47 & \textbf{79.16} & 78.97\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All admitted investigations were completed within the evaluation horizon. Thus, non-punctual investigations correspond to late completions rather than unresolved cases. The additional evaluation period allows the system to process accumulated work without changing the original deadline classification.
+
+
+\subsection{Secondary confirmatory comparisons}
+\label{subsec:secondary-results}
+
+The five secondary confirmatory conditions support the same conclusion as the primary test. HLS-B achieves the highest mean $R/N$ in every condition, and all joint comparisons remain statistically significant after Holm correction.
+
+Table~\ref{tab:secondary-contrasts} reports the paired improvements and their confidence intervals. All Holm-adjusted joint tests yield $p<0.001$. Complementary bootstrap intervals also exclude zero for all comparisons with the fixed policies.
+
+\begin{table}[ht]
+\caption{Secondary confirmatory comparisons. $\Delta_D$ and $\Delta_P$ denote the paired mean improvements of HLS-B over D1 and P1, respectively. Confidence intervals are two-sided paired 95\% $t$ intervals. Holm-adjusted $p$-values refer to the joint intersection-union tests across the five secondary conditions.}
+\label{tab:secondary-contrasts}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llccc}
+\toprule
+Profile & Classifier &
+$\Delta_D$ [95\% CI] &
+$\Delta_P$ [95\% CI] &
+Holm $p$\\
+\midrule
+4.5-fold/24 h & LSEnsemble
+& .03125 [.02947, .03303]
+& .02593 [.02529, .02658]
+& $<0.001$\\
+
+4.5-fold/24 h & Bayesian MLP
+& .03038 [.02854, .03222]
+& .02719 [.02651, .02786]
+& $<0.001$\\
+
+4-fold/48 h & LightGBM
+& .02604 [.02442, .02767]
+& .01963 [.01765, .02161]
+& $<0.001$\\
+
+4-fold/48 h & LSEnsemble
+& .02451 [.02268, .02635]
+& .01862 [.01670, .02054]
+& $<0.001$\\
+
+4-fold/48 h & Bayesian MLP
+& .02493 [.02321, .02664]
+& .02065 [.01874, .02256]
+& $<0.001$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The consistency of these results across different detection and false-alarm rates strengthens the confirmatory evidence within the tested configurations. However, the comparisons do not establish that HLS-B will outperform the fixed policies under arbitrary workload, staffing, or organizational conditions.
+
+
+\subsection{Complementarity across baseline, pulse, and recovery}
+\label{subsec:phase-results}
+
+The phase-level analysis helps interpret the aggregate advantage of HLS-B. The two fixed policies exhibit complementary behavior across the workload cycle.
+
+During baseline operation, D1 achieves higher $R/N$ than P1, consistent with the benefit of competence-oriented work selection when deadline pressure is limited. During overload, P1 becomes more effective relative to D1 as deadline risk increases. Once the arrival rate returns to baseline, D1 again performs better than P1.
+
+HLS-B switches between these policies according to recent workload. As shown in Table~\ref{tab:phase-rn} and Figure~\ref{fig:phase-complementarity}, its performance is close to the better fixed policy in each phase, although it does not necessarily match or exceed that policy in every period.
+
+\begin{table}[ht]
+\caption{LightGBM A+C phase-cohort $R/N$, averaged across 100 paired seeds. Cohorts are classified by alert arrival phase.}
+\label{tab:phase-rn}
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Profile & Arrival cohort & D1 $R/N$ & P1 $R/N$ & HLS-B $R/N$\\
+\midrule
+4.5-fold/24 h & Baseline & .6799 & .6307 & .6799\\
+ & Pulse & .4694 & .5419 & .5438\\
+ & Recovery & .6683 & .6221 & .6663\\
+4-fold/48 h & Baseline & .6799 & .6307 & .6799\\
+ & Pulse & .4252 & .4659 & .4688\\
+ & Recovery & .6540 & .6061 & .6510\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]
+{soctra_hls_phase_complementarity.pdf}
+\caption{Phase-cohort $R/N$ under LightGBM A+C. Deadline-oriented selection improves upon D1 during overload, whereas competence-oriented selection performs better during baseline and recovery. HLS-B combines the two policies, without necessarily dominating both in every phase.}
+\label{fig:phase-complementarity}
+\end{figure}
+
+The paired phase comparisons are consistent with this interpretation. Under both overload profiles, HLS-B substantially improves upon D1 during the pulse, while its recovery performance remains close to D1. However, these observations do not isolate the causal contribution of individual switching decisions.
+
+Queue evolution and mode transitions further illustrate the response to temporary overload. During the pulse, system utilization approaches saturation and a substantial backlog accumulates. HLS-B switches between its operating modes as recent demand changes, while queued investigations may continue to affect performance after the arrival rate returns to baseline.
+
+Together, these observations suggest that adaptive selection benefits from the complementary behavior of the fixed policies across workload phases, rather than from consistently outperforming both policies at every instant.
+
+
+\subsection{SOCTRA operating point and senior work}
+\label{subsec:senior-results}
+
+The SOCTRA-derived classifier operating point affects the composition of investigations assigned to the shared team. Because the reference prevalence of specialist need is very low, false-positive recommendations account for most specialized investigations.
+
+This effect is particularly relevant when comparing LightGBM and LSEnsemble, which share the same detection probability but have different false-alarm rates. LSEnsemble generates more specialized recommendations, increasing the demand placed on senior analysts.
+
+Figure~\ref{fig:senior-workload} illustrates how senior service time is distributed between ordinary and specialized investigations under the LightGBM operating point. The allocation differs across policies and overload profiles, reflecting their effects on the use of shared senior capacity.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]
+{soctra_hls_senior_workload.pdf}
+\caption{Senior analyst service hours by assignment type under LightGBM A+C for the two confirmatory pulse profiles. Ordinary and specialized investigations share the same three senior analysts. Values are rounded to one decimal hour.}
+\label{fig:senior-workload}
+\end{figure}
+
+Despite differences in specialized workload across classifier operating points, the corresponding global $R/N$ and SLA outcomes remain relatively close. The LightGBM--LSEnsemble comparison is informative because their equal detection rates allow the consequences of different false-alarm probabilities for the modeled work mix to be examined.
+
+Bayesian MLP generates substantially fewer specialized recommendations, but also has lower detection probability. Its comparison therefore involves changes in both types of classification error and cannot isolate the effect of false alarms alone.
+
+These findings show that classifier operating points influence the distribution of human work, although differences in specialized workload do not translate directly into proportional changes in collective service performance.
+
+
+\subsection{Confirmatory integrity and scope of evidence}
+\label{subsec:confirmatory-integrity}
+
+All prespecified simulation validation checks passed, including identical alert traces across policies, single-investigation accounting, analyst eligibility, non-overlapping service, deadline consistency, and reproducibility.
+
+The paired experimental design ensures that differences between policies are evaluated under identical generated workloads. The resulting evidence therefore supports comparisons within the configured synthetic system, rather than reflecting variations in the random alert streams assigned to each policy.
+
+These findings do not establish real human investigative accuracy or validate the organizational procedures of a particular SOC. The confirmatory conclusions concern the specified performance metric, team configuration, classifier operating points, and overload profiles.
+
+
+\subsection{Supplementary load response and pulse operating regimes}
+\label{subsec:load-regime-results}
+
+The supplementary experiments investigate how the relative performance of the policies changes with workload intensity and duration. These analyses extend the characterization of the system beyond the two confirmatory overload profiles.
+
+Figure~\ref{fig:stationary-load-response} shows that D1 and HLS-B achieve nearly identical mean $R/N$ under moderate stationary demand, while P1 performs less favorably on this metric. As offered load approaches the estimated processing capacity, performance decreases markedly for all three policies.
+
+Near this capacity limit, HLS-B achieves the highest mean $R/N$. Its advantage over D1 is small, while the mean advantage over P1 is more pronounced but sensitive to between-seed variability. In particular, the HLS-B--P1 paired difference is positive in only 51 of the 100 seed blocks, despite its positive mean and pointwise confidence interval. The distinction between mean improvement and typical seed-level behavior is therefore important.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]
+{soctra_hls_new_model_stationary_load_response.pdf}
+\caption{Supplementary stationary-load response under LightGBM A+C. Panel (a) compares mean synthetic $R/N$ at the four measured stationary loads; horizontal offsets distinguish overlapping values, without interpolating intermediate loads. Panel (b) presents paired differences between HLS-B and each fixed policy, with pointwise 95\% paired confidence intervals. The highest tested load approaches the reference shared-team processing capacity. All comparisons are exploratory and unadjusted for multiplicity.}
+\label{fig:stationary-load-response}
+\end{figure}
+
+The transient experiments reveal a dependence on both overload intensity and duration. Figure~\ref{fig:pulse-operating-regimes} identifies the policy with the highest mean $R/N$ across the tested combinations. HLS-B more frequently achieves the highest mean under longer and more intense overloads, whereas short pulses favor D1 or produce ties between D1 and HLS-B.
+
+Notably, P1 does not achieve the highest mean $R/N$ in any of the tested transient regimes. Nevertheless, it achieves the highest mean raw SLA in most conditions. This contrast reinforces the importance of distinguishing deadline compliance from the combined quality-and-punctuality metric.
+
+Table~\ref{tab:regime-leaders} summarizes the policy rankings. Although several HLS-B advantages are distinguishable from both alternatives using pointwise paired confidence intervals, these supplementary comparisons are exploratory and were not adjusted for multiplicity.
+
+\begin{table}[ht]
+\caption{Mean policy leaders across the 20 supplementary pulse conditions. $R/N$ ties use numerical equality within $10^{-12}$. Statistical separation refers to pointwise paired intervals without multiplicity adjustment.}
+\label{tab:regime-leaders}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrp{.19\textwidth}r}
+\toprule
+Outcome & D1 only & P1 only & HLS-B only & Ties & HLS-B separated\\
+\midrule
+Mean synthetic $R/N$ & 2 & 0 & 9 & D1 = HLS-B: 9 & 7/20\\
+Mean raw SLA & 0 & 17 & 0 & All three: 3 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]
+{soctra_hls_new_model_pulse_operating_regimes.pdf}
+\caption{Supplementary pulse operating-regime map under LightGBM A+C. Each tile identifies the policy with the highest mean synthetic $R/N$ (or a D1/HLS-B tie) and reports that mean. Green indicates HLS-B, blue D1, and gray a tie. Filled circles mark the seven conditions where the mean leader is separated from both alternatives by pointwise paired 95\% confidence intervals, without multiplicity adjustment. P1 does not lead mean $R/N$ in any condition but leads mean raw SLA in 17 of the 20 conditions, with three three-way SLA ties. The dashed line marks the nominal WAPS entry threshold.}
+\label{fig:pulse-operating-regimes}
+\end{figure}
+
+The supplementary results therefore characterize how the relative advantages of the policies depend on the operating regime and the performance measure considered. They do not establish universal policy dominance or a validated switching boundary for untested conditions.
