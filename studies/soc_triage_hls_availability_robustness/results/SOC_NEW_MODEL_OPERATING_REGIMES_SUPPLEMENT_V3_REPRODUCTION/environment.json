@@ -1,0 +1,135 @@
+{
+  "commit": "5464551c7f664ba642f7c9edda0cd3783134bcec",
+  "branch": "archive/soctra-hls-operating-regimes-v3",
+  "python": "3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:34:54) [Clang 16.0.6 ]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "packages": {
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "matplotlib": "3.10.0",
+    "contourpy": "1.2.1",
+    "cycler": "0.12.1",
+    "fonttools": "4.53.0",
+    "kiwisolver": "1.4.5",
+    "packaging": "24.1",
+    "pillow": "10.3.0",
+    "pyparsing": "3.1.2",
+    "python-dateutil": "2.9.0.post0",
+    "six": "1.16.0"
+  },
+  "code_and_config_sha256": {
+    "studies/soc_triage_hls_availability_robustness/run_new_model_operating_regimes_supplement.py": "b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1",
+    "studies/soc_triage_hls_availability_robustness/merge_new_model_operating_regimes_supplement.py": "2ca1a4b496840abb4a3ceca76490a8d4cb09fb5530e2b72fe3203a7457d4f4b5",
+    "studies/soc_triage_hls_availability_robustness/make_new_model_operating_regimes_supplement_figure.py": "3a7d62860a726d4622ac4b4c9ae86e21e95e36a0793a0cfee5c3e3d2f8d40281",
+    "studies/soc_triage_hls_availability_robustness/run_shared_queue_policy_exploration.py": "3cf28544edaaa76fadd1cb2d9f79d337723d58607229d417df266babd0368b82",
+    "studies/soc_triage_hls_availability_robustness/shared_queue.py": "168184ceb056b246ebdc4952f0a9900b7739975cf42fff87aceeecc837777ed7",
+    "studies/soc_triage_hls_availability_robustness/scenario_loader.py": "cddbe3d5d75f1f34b56e7d94223a2f7be48020866705b308387c1524d1f82c0d",
+    "studies/soc_triage_hls_availability_robustness/availability_engine.py": "8c4baa546298d4b1377f704ee59a7d9d0f82f0b905b41a1a92de65b385a41297",
+    "studies/soc_triage_hls_availability_robustness/execution_api.py": "f8f54125eae71752f97324edec88dee8ff3d4b7a34037376cdc7217d4545f64d",
+    "studies/soc_triage_hls_availability_robustness/triage_execution.py": "e3859481fa2a8a01475f9e35a6dfef99ad0d26b3d8bc2a92fc399cd2370f0d92",
+    "studies/soc_triage_hls_availability_robustness/config/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json": "a61e02208c301cba6b18ceeb997fef602331d9824f74a685ba403fef85535eca",
+    "studies/soc_triage_hls_availability_robustness/config/SOC_SHARED_QUEUE_JUNIOR_SENIOR_SOCTRA_V1.json": "69f3df531705e076767890b1b26a43b51ea5f69421996e323342a0f452168e60",
+    "studies/soc_triage_hls_availability_robustness/protocols/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md": "4b4e38eaacedf661244761329b403c88a323a683726ab06ef97c858b116764d6",
+    "studies/soc_triage_hls_availability_robustness/protocols/SOC_SHARED_QUEUE_WAPSB_CONFIRMATORY_V1_PROTOCOL.md": "00212f991e05214121760503ae8b5e92a99eac1b089ac9216ba38897fc756579",
+    "studies/soc_human_ai_organization/calibrate_a1_scenarios.py": "e535184f4ecd9c30a21802de9a9b3f8f8e3cdd1d7075cd8fefdb4433950c9f87",
+    "src/hls/rq1_allocation.py": "086b76e76866f4c0e73887e57d9b3c7e78e8a08fe17cfe1b82beb0ebc09ecd2a"
+  },
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR=/tmp/soctra_hls_v3_reproduction/mplconfig python -c 'from studies.soc_triage_hls_availability_robustness import run_new_model_operating_regimes_supplement as r; r.run(output_path=\"/tmp/soctra_hls_v3_reproduction/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json\")'",
+    "PYTHONDONTWRITEBYTECODE=1 python -c 'from pathlib import Path; from studies.soc_triage_hls_availability_robustness import merge_new_model_operating_regimes_supplement as m; p=Path(\"/tmp/soctra_hls_v3_reproduction\"); m.merge(shard_dir=p/\"SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards\", output_path=p/\"SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json\")'",
+    "PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR=/tmp/soctra_hls_v3_reproduction/mplconfig python -c 'from pathlib import Path; from studies.soc_triage_hls_availability_robustness import make_new_model_operating_regimes_supplement_figure as f; p=Path(\"/tmp/soctra_hls_v3_reproduction\"); f.render(data_path=p/\"SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json\", output_dir=p/\"SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES\")'",
+    "PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR=/tmp/soctra_hls_v3_reproduction/mplconfig python /tmp/soctra_hls_v3_reproduction/reanalyze.py"
+  ],
+  "runtime_environment_variables": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "MPLCONFIGDIR": "/tmp/soctra_hls_v3_reproduction/mplconfig"
+  },
+  "runner_command_exit_code": 1,
+  "runner_command_outcome": "All four 1800-row shards were written; runner outcome-key audit raised AssertionError because its expected policy keys use profile_id while emitted row condition contains classifier|prevalence|profile.",
+  "combiner_command_exit_code": 0,
+  "figure_command_exit_code": 0,
+  "regenerated_artifacts": {
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json": {
+      "bytes": 6549622,
+      "sha256": "98e87b5dd56755d4feecd427dd40224bc2a88553678f729f58eeed5e62e47c4b"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/FIGURE_NOTES.md": {
+      "bytes": 1773,
+      "sha256": "bc7de4e5410a9e5ac3994033ef960dcb3d6ddcfeb8391900dfd176b5455f13df"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/operating_regime_cell_summaries.csv": {
+      "bytes": 22206,
+      "sha256": "d635ea5aab144db94b388f61b5c7299721770d03561bd8f9f40c5720080475b5"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/soctra_hls_new_model_pulse_operating_regimes.pdf": {
+      "bytes": 31258,
+      "sha256": "91a519a971f523c3e241d8dcabdb665791e7d43e905fceea31fc1655e0100927"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/soctra_hls_new_model_pulse_operating_regimes.svg": {
+      "bytes": 24176,
+      "sha256": "62dbad3eb687fb377166d5a6ac7d4c9d3ed9935d58e5caf0ad22b8dbeefa820c"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/soctra_hls_new_model_stationary_load_response.pdf": {
+      "bytes": 33575,
+      "sha256": "30a5a51affefe62da5296bb63e8bdc1d458796cbd02f6a7d762db15df41a7157"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_FIGURES/soctra_hls_new_model_stationary_load_response.svg": {
+      "bytes": 52460,
+      "sha256": "06f61c5156a73b9761987e4891151e5dfab5472813f8358fb694ece9586eb0eb"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_01.json": {
+      "bytes": 1357566,
+      "sha256": "7ee9329385713867eeb89b7b344c13d147209a3174965d53a277a04c222c6cb3"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_02.json": {
+      "bytes": 1357608,
+      "sha256": "1c0169d4855805323a552f356ecd27224068bd3377c7ce59a7190e5dd72ef96b"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_03.json": {
+      "bytes": 1358104,
+      "sha256": "904a6cfa450ebe5eb8d2dab4f1b803a206ea7855facf2afea94f712dade58b47"
+    },
+    "SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_04.json": {
+      "bytes": 1356826,
+      "sha256": "40ca8f4dbabb9d40a1ecbd0bcf849247a14cbaf2c05aca07fe90d7637cb15a07"
+    },
+    "figure_comparison_montage.png": {
+      "bytes": 125923,
+      "sha256": "94d9ab1a2567d8d805fed50f910ee3c54405fd09a7ddd04d9a034efe004873ca"
+    },
+    "reanalyze.py": {
+      "bytes": 4554,
+      "sha256": "e5f50baeaa512db8cbfd94773159b8975c58047fe5a1df577f73a4e27597850a"
+    },
+    "reanalyzed_statistics.json": {
+      "bytes": 35376,
+      "sha256": "cfa0e50a16bf131231556e5d36731a0d26b96bf317d94b163ce639751b642fe3"
+    }
+  },
+  "post_reproduction_maintenance": {
+    "scope": "post-simulation audit-key and metadata normalization only; no simulation or metric code changed",
+    "runner_pre_fix_sha256": "b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1",
+    "runner_current_sha256": "9a145d7d1ed8be1ebcc554872a294d6ef02baecf4f881813d77975bcd57f5a38",
+    "regression_test_sha256": "d79f0db1d733d5837ce5213b41bee18d3a0eaad61e80725acb1a7d228d6b0b93",
+    "portable_reanalysis_script_sha256": "6455212e36b6652d86d0a856474982614b3b0635c9535eec90bf43f640e581fb",
+    "simulation_rerun": false,
+    "existing_7200_rows_audit": "PASS: unique and complete profile/seed/policy coverage; normalized final summaries equal preserved 24-cell summaries",
+    "focused_regression_tests": "2 passed",
+    "py_compile": "passed",
+    "git_diff_check": "passed before staging",
+    "full_saved_shard_postprocess_check": "PASS: 7200 unique complete keys and all 24 recomputed summaries exactly equal archived summaries"
+  },
+  "post_reproduction_commands": [
+    "PYTHONDONTWRITEBYTECODE=1 python -m pytest studies/soc_triage_hls_availability_robustness/tests/test_operating_regimes_supplement_v3_audit.py -q",
+    "PYTHONDONTWRITEBYTECODE=1 python -m py_compile studies/soc_triage_hls_availability_robustness/run_new_model_operating_regimes_supplement.py studies/soc_triage_hls_availability_robustness/tests/test_operating_regimes_supplement_v3_audit.py studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/recalculate_v3_statistics.py",
+    "PYTHONDONTWRITEBYTECODE=1 python studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/recalculate_v3_statistics.py --input /tmp/soctra_hls_v3_reproduction/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json --output /tmp/soctra_hls_v3_reproduction/reanalyzed_statistics.json"
+  ],
+  "tracked_report_and_reanalysis_paths": [
+    "studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/independent_reproduction_report.md",
+    "studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/environment.json",
+    "studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/reanalyzed_statistics.json",
+    "studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/recalculate_v3_statistics.py"
+  ],
+  "large_regenerated_episode_shards_committed": false,
+  "newly_regenerated_figures_committed": false
+}

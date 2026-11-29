@@ -1,7 +1,7 @@
 {
   "study_id": "soc-new-model-operating-regimes-supplement-v3",
   "base_commit": "9610593101f2f38fafe2a950700ea26f67c67943",
-  "scope": "Archival inventory only; no simulation campaign executed for this commit.",
+  "scope": "V3 archive and subsequent independent reproduction/provenance record; regenerated episodes are not duplicated in this repository.",
   "design": {
     "seed_first": 900000101,
     "seed_last": 900000200,
@@ -24,6 +24,7 @@
     "runner": {
       "declared_sha256": "1638aad2a2c5e20da5561902e9c15c23a92246afe58d1028d3d73660e1311c65",
       "conserved_sha256": "b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1",
+      "post_reproduction_maintenance_sha256": "9a145d7d1ed8be1ebcc554872a294d6ef02baecf4f881813d77975bcd57f5a38",
       "historical_version_recovered": false
     },
     "combiner": {
@@ -48,16 +49,31 @@
     "no_missing_or_duplicate_policy_rows": true,
     "paired_trace_identity_checked": true,
     "one_cell_three_policy_replay_previously_checked": true,
-    "full_7200_episode_reproduction": "pending",
-    "figures_regenerated": false,
+    "full_7200_episode_reproduction": "exact_match_verified",
+    "figures_regenerated": true,
     "manuscript_pdf_matches_checked_byte_for_byte": true,
-    "note": "Aggregate shard metadata records absolute paths; whole-file hashes may differ across checkout locations although observations and checks agree."
+    "regenerated_csv_matches_original_byte_for_byte": true,
+    "regenerated_pdf_raster_matches_original_at_2x": true,
+    "regenerated_svg_visual_correspondence_checked": true,
+    "note": "All four independently regenerated shards were byte-identical to originals; all 7200 rows and stored fields matched. Reconstructed aggregate differed only in four absolute shard-path fields. Runner final-audit correction was verified against saved shards without resimulation; see the separate reproduction report."
+  },
+  "post_reproduction_runner_audit_fix": {
+    "pre_fix_sha256": "b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1",
+    "current_sha256": "9a145d7d1ed8be1ebcc554872a294d6ef02baecf4f881813d77975bcd57f5a38",
+    "scope": "Uses profile_id/seed/policy keys for final coverage and summaries; no simulation, policy, metric, or frozen input changes.",
+    "simulations_rerun_after_fix": false
   },
   "artifacts": [
-    {"role":"this provenance document","path":"studies/soc_triage_hls_availability_robustness/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCIBILITY.md","bytes":5610,"sha256":"b672b3c8fbf1f376bb36f4038b55fe626a0b3ce4117de6273b44e9874caa72a0"},
+    {"role":"this provenance document","path":"studies/soc_triage_hls_availability_robustness/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCIBILITY.md","bytes":7518,"sha256":"fe68d8b1ca5c7c3ecb048ec26cc46eaa4c1e97f467cd2e61a3a25d1b72104cc3"},
     {"role":"frozen configuration","path":"studies/soc_triage_hls_availability_robustness/config/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json","bytes":4816,"sha256":"a61e02208c301cba6b18ceeb997fef602331d9824f74a685ba403fef85535eca"},
     {"role":"frozen protocol","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md","bytes":5766,"sha256":"4b4e38eaacedf661244761329b403c88a323a683726ab06ef97c858b116764d6"},
-    {"role":"available runner (not historical hash version)","path":"studies/soc_triage_hls_availability_robustness/run_new_model_operating_regimes_supplement.py","bytes":15693,"sha256":"b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1"},
+    {"role":"runner after post-reproduction audit fix (not historical hash version)","path":"studies/soc_triage_hls_availability_robustness/run_new_model_operating_regimes_supplement.py","bytes":16562,"sha256":"9a145d7d1ed8be1ebcc554872a294d6ef02baecf4f881813d77975bcd57f5a38"},
+    {"role":"focused runner audit regression test","path":"studies/soc_triage_hls_availability_robustness/tests/test_operating_regimes_supplement_v3_audit.py","bytes":1301,"sha256":"d79f0db1d733d5837ce5213b41bee18d3a0eaad61e80725acb1a7d228d6b0b93"},
+    {"role":"portable independent statistics recalculation script","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/recalculate_v3_statistics.py","bytes":4892,"sha256":"6455212e36b6652d86d0a856474982614b3b0635c9535eec90bf43f640e581fb"},
+    {"role":"independent reproduction report","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/independent_reproduction_report.md","bytes":6794,"sha256":"ef95fa8b6444a855a3129742be9fcebeb663bdd9ed5f7cdbaee1340ce73967d7"},
+    {"role":"reproduction environment, commands, and output hashes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/environment.json","bytes":10077,"sha256":"e8f13637ac19539f64795eafdd964af6b32ae4b74ed2831d75d31d4360fa4ab4"},
+    {"role":"independently recalculated per-cell statistics","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/reanalyzed_statistics.json","bytes":35376,"sha256":"cfa0e50a16bf131231556e5d36731a0d26b96bf317d94b163ce639751b642fe3"},
+    {"role":"integrity checksum list","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCTION/SHA256SUMS.txt","bytes":2662,"sha256":"41fbf16aea0fde6e65d1d2c538263b530b9cea3d8d5d1b5268a4025ef2bf4338"},
     {"role":"available combiner (not historical hash version)","path":"studies/soc_triage_hls_availability_robustness/merge_new_model_operating_regimes_supplement.py","bytes":7732,"sha256":"2ca1a4b496840abb4a3ceca76490a8d4cb09fb5530e2b72fe3203a7457d4f4b5"},
     {"role":"figure generator","path":"studies/soc_triage_hls_availability_robustness/make_new_model_operating_regimes_supplement_figure.py","bytes":13096,"sha256":"3a7d62860a726d4622ac4b4c9ae86e21e95e36a0793a0cfee5c3e3d2f8d40281"},
     {"role":"shard 1/4; 1800 episodes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_01.json","bytes":1357566,"sha256":"7ee9329385713867eeb89b7b344c13d147209a3174965d53a277a04c222c6cb3"},
@@ -89,6 +105,6 @@
     "Historical runner version with declared SHA-256 1638aad2... was not recovered.",
     "Historical combiner version with declared SHA-256 971712d8... was not recovered.",
     "The exact SciPy and transitive dependency versions used for the original V3 campaign are not recorded.",
-    "Full independent reproduction of all 7200 episodes remains pending."
+    "Per-alert wait/queue/utilization/WAPS transition traces were not stored in the episode artifacts and cannot be independently compared."
   ]
 }

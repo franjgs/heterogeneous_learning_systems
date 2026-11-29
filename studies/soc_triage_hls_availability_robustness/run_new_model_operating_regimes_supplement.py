@@ -86,7 +86,7 @@ def _cell_summary(rows, stationary, load, duration, capacity, base_rate):
             if _paired_ci(rhs)["two_sided_t_95_ci"][0] <= 0:
                 sep = False
     return {
-        "condition_id": rows[0]["condition"], "n_seeds": len(by_seed),
+        "condition_id": rows[0]["profile_id"], "n_seeds": len(by_seed),
         "profile_type": "stationary" if stationary else "pulse",
         "stationary_multiplier": load if stationary else None,
         "pulse_multiplier": None if stationary else load,
@@ -99,6 +99,26 @@ def _cell_summary(rows, stationary, load, duration, capacity, base_rate):
         "mean_leader": leader,
         "leader_pointwise_separated_from_both": sep,
     }
+
+
+def _episode_outcome_key(row):
+    """Return the stable profile/seed/policy key for an episode row.
+
+    ``condition`` is a display identifier that includes classifier and
+    prevalence; ``profile_id`` is the experimental cell key used by the
+    coverage audit and cell summaries.
+    """
+    return (row["profile_id"], int(row["seed"]), row["policy"])
+
+
+def _canonicalize_episode_condition(row):
+    """Use the profile cell ID for aggregate condition metadata."""
+    return {**row, "condition": row["profile_id"]}
+
+
+def _episode_outcome_coverage_ok(rows, expected_keys):
+    keys = [_episode_outcome_key(row) for row in rows]
+    return len(keys) == len(set(keys)) and set(keys) == expected_keys
 
 
 def _run_seed_cell(task):
@@ -219,7 +239,7 @@ def run(config_path=CONFIG, output_path=OUTPUT):
         rows.extend(shard["rows"])
         checks.extend(shard["pairing_checks"])
     cell_keys = [(x["condition"], int(x["seed"])) for x in checks]
-    outcome_keys = [(x["condition"], int(x["seed"]), x["policy"]) for x in rows]
+    outcome_keys = [_episode_outcome_key(x) for x in rows]
     expected_cell_keys = {(profile["id"], int(seed))
                           for _, _, _, profile in conditions for seed in seeds}
     expected_outcome_keys = {(profile["id"], int(seed), policy)
@@ -227,14 +247,17 @@ def run(config_path=CONFIG, output_path=OUTPUT):
                              for seed in seeds for policy in POLICIES}
     if len(cell_keys) != len(set(cell_keys)) or set(cell_keys) != expected_cell_keys:
         raise AssertionError("shard merge has duplicate, missing, or unexpected seed-cells")
-    if len(outcome_keys) != len(set(outcome_keys)) or set(outcome_keys) != expected_outcome_keys:
+    if not _episode_outcome_coverage_ok(rows, expected_outcome_keys):
         raise AssertionError("shard merge has duplicate, missing, or unexpected policy episodes")
-    rows.sort(key=lambda x: (x["condition"], int(x["seed"]), POLICIES.index(x["policy"])))
+    # Shard rows retain the classifier|prevalence|profile display condition;
+    # the aggregate has historically used the profile ID as condition.
+    rows = [_canonicalize_episode_condition(row) for row in rows]
+    rows.sort(key=lambda x: (x["profile_id"], int(x["seed"]), POLICIES.index(x["policy"])))
     checks.sort(key=lambda x: (x["condition"], int(x["seed"])))
 
     grouped = defaultdict(list)
     for row in rows:
-        grouped[row["condition"]].append(row)
+        grouped[row["profile_id"]].append(row)
     summaries = []
     for is_stationary, load, duration, profile in conditions:
         summaries.append(_cell_summary(grouped[profile["id"]], is_stationary,
