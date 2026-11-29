@@ -1,0 +1,23 @@
+validation,status,detail
+episode_count_1800,PASS,True
+six_conditions,PASS,True
+100_seed_blocks_each,PASS,True
+three_policies_per_seed,PASS,True
+validation_all_pass_in_archive,PASS,True
+same_trace_hash_per_block,PASS,True
+same_alert_count_per_block,PASS,True
+J_lambda_0_equals_archived_SLA_exact,PASS,True
+J_lambda_1_equals_archived_R_over_N_exact,PASS,True
+replayed_episodes,RECORDED,1800
+trace_hashes_match_archive_all,PASS,True
+alert_counts_match_archive_all,PASS,True
+sla_match_archive_all_with_tolerance,PASS,True
+R_over_N_gamma_0_35_matches_archive_all_with_tolerance,PASS,True
+max_abs_sla_error,RECORDED,0.0
+max_abs_R35_error,RECORDED,9.992007221626409e-16
+all_assignment_counts_equal_admissions,PASS,True
+all_juniors_eligible_for_assigned_work,PASS,True
+no_analyst_overlaps,PASS,True
+no_duplicate_assignments,PASS,True
+all_shared_assignment_invariants,PASS,True
+original_assignment_comparison,LIMITATION,not possible: original per-alert assignment ledger is not archived

@@ -193,6 +193,29 @@ The paired experimental design ensures that differences between policies are eva
 These findings do not establish real human investigative accuracy or validate the organizational procedures of a particular SOC. The confirmatory conclusions concern the specified performance metric, team configuration, classifier operating points, and overload profiles.
 
 
+\subsection{Sensitivity to the Quality-and-Punctuality Metric}
+\label{subsec:metric-sensitivity}
+
+We assessed metric sensitivity using the original paired seed blocks in a separate exploratory analysis. For seed block $s$, we define
+\begin{equation}
+J_{\lambda,s}=(1-\lambda)\,\mathrm{SLA}_s+\lambda\,(R/N)_s,\qquad 0\leq\lambda\leq1,
+\end{equation}
+so that $\lambda=0$ is raw SLA compliance and $\lambda=1$ is the confirmatory $R/N$. The mean HLS-B--P1 contrast crosses zero at $\lambda^*=0.0560$, $0.0687$, and $0.0717$ for LightGBM, LSEnsemble, and Bayesian MLP, respectively, under the 4.5-fold/24~h profile; the corresponding crossings under 4-fold/48~h are $0.1198$, $0.1458$, and $0.0867$. Thus, the relative mean performance of HLS-B and P1 depends on the weight assigned to modeled quality. Figure~\ref{fig:sensitivity-lambda-p1} shows the paired contrasts and pointwise 95\% confidence intervals across all six conditions.
+
+We also varied the synthetic difficulty penalty in
+\begin{equation}
+J_{\gamma}=\frac{1}{N}\sum_{a=1}^{N} I_a c_a(1-\gamma q_a),
+\end{equation}
+where $I_a$ indicates completion before both the alert deadline and the 336~h evaluation cutoff. We evaluated $\gamma\in\{0,0.175,0.35,0.50\}$; $J_{0.35}$ reproduces the original $R/N$. HLS-B had the highest mean in all six conditions at all four values, and all 48 pointwise paired 95\% intervals for HLS-B versus D1 or P1 were above zero. These findings are exploratory, with pointwise rather than simultaneous intervals and no multiplicity adjustment. The $J_{\gamma}$ replay reproduced archived traces, alert counts, SLA, and $R/N$ within the documented tolerance, but the archive lacks original per-alert assignment records for direct assignment-level comparison. Full seed-level results and bootstrap crossing uncertainty are provided in the supplementary sensitivity-analysis files.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.88\textwidth]{soctra_hls_sensitivity_lambda.pdf}
+\caption{Exploratory paired mean difference $J_\lambda^{\mathrm{HLS-B}}-J_\lambda^{\mathrm{P1}}$ across the six profile--classifier conditions, calculated from 100 paired seed blocks per condition. Error bars show pointwise two-sided 95\% paired $t$ confidence intervals; they are not simultaneous intervals and are not multiplicity-adjusted.}
+\label{fig:sensitivity-lambda-p1}
+\end{figure}
+
+
 \subsection{Supplementary load response and pulse operating regimes}
 \label{subsec:load-regime-results}
 

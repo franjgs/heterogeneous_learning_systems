@@ -1,0 +1,15 @@
+{
+  "R_over_N_gamma_0_35_matches_archive_all_with_tolerance": true,
+  "alert_counts_match_archive_all": true,
+  "all_assignment_counts_equal_admissions": true,
+  "all_juniors_eligible_for_assigned_work": true,
+  "all_shared_assignment_invariants": true,
+  "max_abs_R35_error": 9.992007221626409e-16,
+  "max_abs_sla_error": 0.0,
+  "no_analyst_overlaps": true,
+  "no_duplicate_assignments": true,
+  "original_assignment_comparison": "not possible: original per-alert assignment ledger is not archived",
+  "replayed_episodes": 1800,
+  "sla_match_archive_all_with_tolerance": true,
+  "trace_hashes_match_archive_all": true
+}
