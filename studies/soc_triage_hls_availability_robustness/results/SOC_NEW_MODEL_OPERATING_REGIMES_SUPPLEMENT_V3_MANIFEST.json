@@ -1,0 +1,94 @@
+{
+  "study_id": "soc-new-model-operating-regimes-supplement-v3",
+  "base_commit": "9610593101f2f38fafe2a950700ea26f67c67943",
+  "scope": "Archival inventory only; no simulation campaign executed for this commit.",
+  "design": {
+    "seed_first": 900000101,
+    "seed_last": 900000200,
+    "seed_count": 100,
+    "cell_count": 24,
+    "episodes": 7200,
+    "episodes_per_shard": 1800,
+    "shard_count": 4,
+    "policies": ["D1", "P1", "HLS-B"],
+    "episode_unit": "one policy execution per seed and cell"
+  },
+  "runtime_environment": {
+    "python_recorded_in_results": "3.11.9",
+    "repository_python_requirement": ">=3.10",
+    "scipy_requirement": ">=1.10 (optional soc-calibration extra in pyproject.toml)",
+    "exact_scipy_version_used": null,
+    "all_transitive_versions_pinned_in_result_metadata": false
+  },
+  "historical_hash_claims": {
+    "runner": {
+      "declared_sha256": "1638aad2a2c5e20da5561902e9c15c23a92246afe58d1028d3d73660e1311c65",
+      "conserved_sha256": "b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1",
+      "historical_version_recovered": false
+    },
+    "combiner": {
+      "declared_sha256": "971712d8bacc52c1a8fad555eb2e24db33b75f82a4f760c0175371ce3bfdb426",
+      "conserved_sha256": "2ca1a4b496840abb4a3ceca76490a8d4cb09fb5530e2b72fe3203a7457d4f4b5",
+      "historical_version_recovered": false
+    }
+  },
+  "runtime_aliases": [
+    {
+      "path": "studies/soc_triage_hls_availability_robustness/protocols/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md",
+      "type": "relative symlink",
+      "target": "../../../docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md",
+      "target_sha256": "4b4e38eaacedf661244761329b403c88a323a683726ab06ef97c858b116764d6"
+    }
+  ],
+  "verification": {
+    "artifact_sha256_checked": true,
+    "aggregate_reconstructed_from_shards": true,
+    "aggregate_observations_and_checks_match": true,
+    "expected_seeds_cells_and_episodes_checked": true,
+    "no_missing_or_duplicate_policy_rows": true,
+    "paired_trace_identity_checked": true,
+    "one_cell_three_policy_replay_previously_checked": true,
+    "full_7200_episode_reproduction": "pending",
+    "figures_regenerated": false,
+    "manuscript_pdf_matches_checked_byte_for_byte": true,
+    "note": "Aggregate shard metadata records absolute paths; whole-file hashes may differ across checkout locations although observations and checks agree."
+  },
+  "artifacts": [
+    {"role":"this provenance document","path":"studies/soc_triage_hls_availability_robustness/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_REPRODUCIBILITY.md","bytes":5610,"sha256":"b672b3c8fbf1f376bb36f4038b55fe626a0b3ce4117de6273b44e9874caa72a0"},
+    {"role":"frozen configuration","path":"studies/soc_triage_hls_availability_robustness/config/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json","bytes":4816,"sha256":"a61e02208c301cba6b18ceeb997fef602331d9824f74a685ba403fef85535eca"},
+    {"role":"frozen protocol","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md","bytes":5766,"sha256":"4b4e38eaacedf661244761329b403c88a323a683726ab06ef97c858b116764d6"},
+    {"role":"available runner (not historical hash version)","path":"studies/soc_triage_hls_availability_robustness/run_new_model_operating_regimes_supplement.py","bytes":15693,"sha256":"b859f58bcec4a862bd41218f3b230d6f2a2d138f4a2d35705cbe92e9f03d0be1"},
+    {"role":"available combiner (not historical hash version)","path":"studies/soc_triage_hls_availability_robustness/merge_new_model_operating_regimes_supplement.py","bytes":7732,"sha256":"2ca1a4b496840abb4a3ceca76490a8d4cb09fb5530e2b72fe3203a7457d4f4b5"},
+    {"role":"figure generator","path":"studies/soc_triage_hls_availability_robustness/make_new_model_operating_regimes_supplement_figure.py","bytes":13096,"sha256":"3a7d62860a726d4622ac4b4c9ae86e21e95e36a0793a0cfee5c3e3d2f8d40281"},
+    {"role":"shard 1/4; 1800 episodes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_01.json","bytes":1357566,"sha256":"7ee9329385713867eeb89b7b344c13d147209a3174965d53a277a04c222c6cb3"},
+    {"role":"shard 2/4; 1800 episodes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_02.json","bytes":1357608,"sha256":"1c0169d4855805323a552f356ecd27224068bd3377c7ce59a7190e5dd72ef96b"},
+    {"role":"shard 3/4; 1800 episodes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_03.json","bytes":1358104,"sha256":"904a6cfa450ebe5eb8d2dab4f1b803a206ea7855facf2afea94f712dade58b47"},
+    {"role":"shard 4/4; 1800 episodes","path":"studies/soc_triage_hls_availability_robustness/results/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_shards/shard_04.json","bytes":1356826,"sha256":"40ca8f4dbabb9d40a1ecbd0bcf849247a14cbaf2c05aca07fe90d7637cb15a07"},
+    {"role":"aggregate V3 result","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.json","bytes":6549850,"sha256":"72ebf6d7ded27b482ee0823b1b4aeb82e54985d83654b3224cb30df0efc5e79e"},
+    {"role":"interpretive note","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3_INTERPRETIVE_NOTE.md","bytes":1342,"sha256":"4271b106266c0158ee73ac9838d22fc45f372e1148baa4302bdd08ebc0093e61"},
+    {"role":"summary CSV","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/operating_regime_cell_summaries.csv","bytes":22206,"sha256":"d635ea5aab144db94b388f61b5c7299721770d03561bd8f9f40c5720080475b5"},
+    {"role":"figure notes","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/FIGURE_NOTES.md","bytes":1773,"sha256":"bc7de4e5410a9e5ac3994033ef960dcb3d6ddcfeb8391900dfd176b5455f13df"},
+    {"role":"pulse figure PDF","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/soctra_hls_new_model_pulse_operating_regimes.pdf","bytes":31258,"sha256":"51da0071c3dec813dbb7cd589015f6f79fd9de923b9049970ea9e79c57783515"},
+    {"role":"pulse figure SVG","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/soctra_hls_new_model_pulse_operating_regimes.svg","bytes":24176,"sha256":"a0c43ec2cdd35175230342666440dcb39d03bb87f752fe1a0c8fdaf615af508e"},
+    {"role":"stationary figure PDF","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/soctra_hls_new_model_stationary_load_response.pdf","bytes":33575,"sha256":"cc816045d4b106f7169f8966d2afee4b81a718a3a531157222f4a7855dfb8531"},
+    {"role":"stationary figure SVG","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/soctra_hls_new_model_stationary_load_response.svg","bytes":52460,"sha256":"e8e140210074cbcb24936e3b5c80bfd59f715878122ed06c8c481104e59c7deb"},
+    {"role":"manuscript pulse PDF copy; byte-identical to package PDF","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Figures/soctra_hls_new_model_pulse_operating_regimes.pdf","bytes":31258,"sha256":"51da0071c3dec813dbb7cd589015f6f79fd9de923b9049970ea9e79c57783515"},
+    {"role":"manuscript stationary PDF copy; byte-identical to package PDF","path":"docs/paper/SOCTRA_HLS_Electronics_New_Model/Figures/soctra_hls_new_model_stationary_load_response.pdf","bytes":33575,"sha256":"cc816045d4b106f7169f8966d2afee4b81a718a3a531157222f4a7855dfb8531"},
+    {"role":"shared policy runner dependency","path":"studies/soc_triage_hls_availability_robustness/run_shared_queue_policy_exploration.py","bytes":43404,"sha256":"3cf28544edaaa76fadd1cb2d9f79d337723d58607229d417df266babd0368b82"},
+    {"role":"shared queue dependency","path":"studies/soc_triage_hls_availability_robustness/shared_queue.py","bytes":30601,"sha256":"168184ceb056b246ebdc4952f0a9900b7739975cf42fff87aceeecc837777ed7"},
+    {"role":"scenario loader dependency","path":"studies/soc_triage_hls_availability_robustness/scenario_loader.py","bytes":29571,"sha256":"cddbe3d5d75f1f34b56e7d94223a2f7be48020866705b308387c1524d1f82c0d"},
+    {"role":"availability engine dependency","path":"studies/soc_triage_hls_availability_robustness/availability_engine.py","bytes":12737,"sha256":"8c4baa546298d4b1377f704ee59a7d9d0f82f0b905b41a1a92de65b385a41297"},
+    {"role":"execution API dependency","path":"studies/soc_triage_hls_availability_robustness/execution_api.py","bytes":23123,"sha256":"f8f54125eae71752f97324edec88dee8ff3d4b7a34037376cdc7217d4545f64d"},
+    {"role":"triage execution dependency","path":"studies/soc_triage_hls_availability_robustness/triage_execution.py","bytes":12289,"sha256":"e3859481fa2a8a01475f9e35a6dfef99ad0d26b3d8bc2a92fc399cd2370f0d92"},
+    {"role":"synthetic scenario calibration dependency","path":"studies/soc_human_ai_organization/calibrate_a1_scenarios.py","bytes":31573,"sha256":"e535184f4ecd9c30a21802de9a9b3f8f8e3cdd1d7075cd8fefdb4433950c9f87"},
+    {"role":"allocation policy dependency","path":"src/hls/rq1_allocation.py","bytes":70453,"sha256":"086b76e76866f4c0e73887e57d9b3c7e78e8a08fe17cfe1b82beb0ebc09ecd2a"},
+    {"role":"shared scenario configuration dependency","path":"studies/soc_triage_hls_availability_robustness/config/SOC_SHARED_QUEUE_JUNIOR_SENIOR_SOCTRA_V1.json","bytes":1865,"sha256":"69f3df531705e076767890b1b26a43b51ea5f69421996e323342a0f452168e60"},
+    {"role":"dependency declaration","path":"pyproject.toml","bytes":629,"sha256":"b0168cc02efd12fa9048ba3555a79fd32dc57e1dd49f6b7bf50b016736f8e1a4"}
+  ],
+  "unresolved_provenance": [
+    "Historical runner version with declared SHA-256 1638aad2... was not recovered.",
+    "Historical combiner version with declared SHA-256 971712d8... was not recovered.",
+    "The exact SciPy and transitive dependency versions used for the original V3 campaign are not recorded.",
+    "Full independent reproduction of all 7200 episodes remains pending."
+  ]
+}

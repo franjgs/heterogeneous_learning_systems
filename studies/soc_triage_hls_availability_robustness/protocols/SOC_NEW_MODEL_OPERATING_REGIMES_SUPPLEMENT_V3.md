@@ -1,0 +1,1 @@
+../../../docs/paper/SOCTRA_HLS_Electronics_New_Model/Supplementary/Operating_Regimes_V3/SOC_NEW_MODEL_OPERATING_REGIMES_SUPPLEMENT_V3.md
