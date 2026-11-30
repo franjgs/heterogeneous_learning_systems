@@ -76,6 +76,7 @@ def simulate_l1_l2(
     hlsa_config: HLSAConfig = HLSAConfig(),
     hlsb_l1_config: HLSBConfig | None = None,
     hlsb_l2_config: HLSBConfig | None = None,
+    nominal_regimes: tuple[tuple[float, str], ...] | None = None,
     l1_diagnostic_trace: list[dict] | None = None,
     l2_diagnostic_trace: list[dict] | None = None,
 ) -> L1L2Result:
@@ -118,6 +119,7 @@ def simulate_l1_l2(
         service_by_analyst_class=l1_service_by_analyst_class,
         hlsa_config=hlsa_config,
         hlsb_config=hlsb_l1_config,
+        nominal_regimes=nominal_regimes,
         diagnostic_trace=l1_diagnostic_trace,
     )
     source_by_id = {row.alert.alert_id: row for row in alerts}
@@ -139,6 +141,7 @@ def simulate_l1_l2(
         service_by_analyst_class=l2_service_by_analyst_class,
         hlsa_config=hlsa_config,
         hlsb_config=hlsb_l2_config,
+        nominal_regimes=nominal_regimes,
         diagnostic_trace=l2_diagnostic_trace,
     )
     l2_jobs = {job.alert_id: job for job in l2.assignments}

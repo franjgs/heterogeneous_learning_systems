@@ -197,6 +197,7 @@ def simulate(
     service_by_analyst_class: Mapping[str, Mapping[ClassId, float]] | None = None,
     hlsa_config: HLSAConfig = HLSAConfig(),
     hlsb_config: HLSBConfig | None = None,
+    nominal_regimes: tuple[tuple[float, str], ...] | None = None,
     diagnostic_trace: list[dict] | None = None,
 ) -> SimulationResult:
     """Run one fixed policy on arrivals in [0, admission_horizon).
@@ -209,8 +210,10 @@ def simulate(
     """
     legacy_policies = {"B0", "B0-R", "B0-F", "B1", "B2", "B3"}
     experimental_policies = {"T", "Q", "C"}
-    if policy not in {*legacy_policies, *SOC_POLICY_NAMES, *experimental_policies, "HLS-A", "HLS-B"}:
+    if policy not in {*legacy_policies, *SOC_POLICY_NAMES, *experimental_policies, "HLS-A", "HLS-B", "NOMINAL-REF"}:
         raise ValueError(f"policy must be one of {tuple(sorted(legacy_policies | set(SOC_POLICY_NAMES) | experimental_policies))}")
+    if policy == "NOMINAL-REF" and (not nominal_regimes or nominal_regimes[0][0] != 0 or any(m not in {"D1", "P1"} for _, m in nominal_regimes)):
+        raise ValueError("NOMINAL-REF requires a schedule starting at zero with D1/P1 modes")
     if policy == "HLS-B" and hlsb_config is None:
         raise ValueError("HLS-B requires a capacity and window configuration")
     if not isinstance(random_seed, int) or isinstance(random_seed, bool):
@@ -340,6 +343,11 @@ def simulate(
                     hlsb_mode = "D1"
                 strategy = hlsb_mode
                 hlsa_history.append(HLSADecision(now, strategy, pressure, len(pending),
+                                                 len(running) + len(dispatching), strategy != previous))
+            elif policy == "NOMINAL-REF":
+                strategy = next(mode for start, mode in reversed(nominal_regimes) if start <= now)
+                previous = hlsa_history[-1].mode if hlsa_history else "D1"
+                hlsa_history.append(HLSADecision(now, strategy, float('nan'), len(pending),
                                                  len(running) + len(dispatching), strategy != previous))
             diagnostic_row = None
             if diagnostic_trace is not None and policy == "HLS-A":
