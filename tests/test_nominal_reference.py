@@ -1,6 +1,7 @@
 import pytest
 
 from hls.rq1_allocation import Alert, Analyst, HLSBConfig, simulate
+from hls.rq1_l1_l2 import RoutedAlert, simulate_l1_l2
 
 
 def _analyst(name="a"):
@@ -43,6 +44,23 @@ def test_nominal_transition_does_not_interrupt_inflight_investigation():
     assert [(row.time, row.mode) for row in result.hlsa_history] == [
         (0.0, "D1"), (3.0, "P1"),
     ]
+
+
+def test_two_pool_wrapper_passes_nominal_calendar_through_l1_and_l2():
+    rows = [RoutedAlert(Alert("escalated", 0.0, "x", 10.0), True, True)]
+    l1 = [_analyst("l1")]
+    l2 = [_analyst("l2")]
+
+    result = simulate_l1_l2(
+        rows, l1, l2, {"x": 1.0}, {"x": 1.0},
+        policy="NOMINAL-REF", admission_horizon=2.0, drain_period=2.0,
+        coordination_latency=0.0,
+        decision_mode="hypothetical_recommendation_acceptance",
+        nominal_regimes=((0.0, "D1"), (1.0, "P1")),
+    )
+
+    assert result.l1_simulation.hlsa_history[0].mode == "D1"
+    assert result.l2_simulation.hlsa_history[0].mode == "P1"
 
 
 def test_nominal_schedule_is_reproducible_for_fixed_seed():
