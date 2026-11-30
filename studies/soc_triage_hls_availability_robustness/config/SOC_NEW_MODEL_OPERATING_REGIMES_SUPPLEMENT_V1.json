@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "study_id": "soc-new-model-operating-regimes-supplement-v1",
+  "scope": "Supplementary paired operating-regime sensitivity for the New Model shared queue only. Separate from the preregistered pulse confirmation; no Old Model data are reused.",
+  "seed_replicates": [
+    900000001, 900000002, 900000003, 900000004, 900000005, 900000006, 900000007, 900000008, 900000009, 900000010,
+    900000011, 900000012, 900000013, 900000014, 900000015, 900000016, 900000017, 900000018, 900000019, 900000020,
+    900000021, 900000022, 900000023, 900000024, 900000025, 900000026, 900000027, 900000028, 900000029, 900000030,
+    900000031, 900000032, 900000033, 900000034, 900000035, 900000036, 900000037, 900000038, 900000039, 900000040,
+    900000041, 900000042, 900000043, 900000044, 900000045, 900000046, 900000047, 900000048, 900000049, 900000050,
+    900000051, 900000052, 900000053, 900000054, 900000055, 900000056, 900000057, 900000058, 900000059, 900000060,
+    900000061, 900000062, 900000063, 900000064, 900000065, 900000066, 900000067, 900000068, 900000069, 900000070,
+    900000071, 900000072, 900000073, 900000074, 900000075, 900000076, 900000077, 900000078, 900000079, 900000080,
+    900000081, 900000082, 900000083, 900000084, 900000085, 900000086, 900000087, 900000088, 900000089, 900000090,
+    900000091, 900000092, 900000093, 900000094, 900000095, 900000096, 900000097, 900000098, 900000099, 900000100
+  ],
+  "admission_horizon_h": 168,
+  "evaluation_horizon_h": 336,
+  "base_arrival_rate_per_h": 9.019,
+  "classifier": {"id": "standardized_lightgbm_apc_symmetric", "name": "LightGBM A+C", "pD": 0.8421, "pFA": 0.0450, "BA": 0.8986},
+  "prevalence": {"id": "empirical_proxy_19_14449", "value": 0.001314969894110319, "interpretation": "standardized observed label prevalence used only as synthetic need proxy; not an estimate of true need"},
+  "policies": ["D1", "P1", "HLS-B"],
+  "stationary_multipliers": [1.0, 2.5, 3.0, 3.5],
+  "pulse_multipliers": [2.5, 3.0, 3.5, 4.0, 4.5],
+  "pulse_durations_h": [4, 8, 12, 24],
+  "pulse_start_h": 36,
+  "pressure_normalization": {"reference_capacity_lp_arrivals_per_h": 31.40222385540781, "definition": "rho = offered arrival rate / configured shared-roster LP maximum throughput"},
+  "design": {
+    "paired_unit": "seed within each fixed load/profile cell; identical marked alert trace shared by D1, P1, HLS-B",
+    "common_random_numbers_across_load_cells": "Within each seed, generate one marked stream at the maximum included multiplier (4.5x), then monotonically time-change arrivals to each specified profile while preserving alert marks and deadline offsets.",
+    "episodes": 7200,
+    "cells": {"stationary_load": 4, "pulse_intensity_by_duration": 20},
+    "replications_per_cell": 100,
+    "status": "supplementary exploratory sensitivity; cellwise intervals are descriptive and unadjusted; not part of the preregistered primary hypothesis family"
+  },
+  "primary_outcome": {
+    "name": "R_over_N_shared",
+    "definition": "For each admitted alert, expected correctness proxy Q=assigned_competence*(1-0.35*q) if it completed by both the evaluation cutoff and its absolute deadline, else zero; sum Q divided by all admitted alerts N. N includes late, pending and on-time alerts.",
+    "interpretation": "Synthetic quality-and-punctuality composite under the declared simulation assumptions, not observed human investigative accuracy."
+  },
+  "secondary_outcome": "Raw on-time SLA share among all admitted alerts.",
+  "comparisons": "Report paired mean differences and pointwise two-sided 95% paired t intervals (df=99); do not label the 20-cell map as confirmatory or multiplicity-adjusted.",
+  "limits": [
+    "One classifier operating point and one prevalence proxy are held fixed.",
+    "The synthetic staffing roster is continuous 24x7 and contains five ordinary-only juniors plus three dual-eligible seniors.",
+    "One investigation per alert is performed after automatically accepted SOCTRA recommendations; no L1-to-L2 transfer is modeled.",
+    "The result is conditional on the declared simulator and synthetic competence/difficulty model; no human quality validation is claimed."
+  ]
+}
