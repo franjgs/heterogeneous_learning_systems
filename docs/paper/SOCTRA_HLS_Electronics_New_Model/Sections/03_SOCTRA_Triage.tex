@@ -16,15 +16,11 @@ The SOCTRA framework~\cite{Lazaro2026SOCTRA} supports two decisions made by anal
 
 SOCTRA addresses two binary decisions: \emph{escalation}, which determines whether an alert should be referred from L1 to L2 for further investigation, and \emph{reporting}, which determines whether an alert should be communicated to the client. Both decisions are learned from historical analyst labels.
 
-In the present study, the SOCTRA escalation operating points are used to determine whether a synthetic alert is assigned to an ordinary or specialized investigation. Unlike the original SOC workflow, the organizational model does not reproduce sequential L1-to-L2 escalation. Each alert generates a single investigation, and the automated recommendation is accepted without human override. Client reporting is not simulated.
-
 The study uses operational data collected at GMV-CERT from 24 monitored projects. After data cleaning and preprocessing, the dataset contains 63,410 alerts. The classifiers were developed and evaluated using chronologically separated training and test sets, as described in the original SOCTRA study.
 
 A major challenge is the strong class imbalance, particularly for escalation, where positive decisions account for less than 1\% of the alerts. Historical decisions may also be inconsistent, with similar or identical alerts receiving different labels. SOCTRA addresses this issue through a label-standardization procedure, described in the following subsection.
 
 Each alert contains numerical, categorical, and textual attributes describing the event and its technical characteristics. These attributes are used to construct the feature representations employed by the classifiers.
-
-For the present study, we use three classifier operating points from SOCTRA, characterized by their detection and false-alarm probabilities on the standardized-label A+C escalation task. They parameterize recommendations in a synthetic single-investigation service model. The historical positive label is an experimental proxy for specialist need; it is not independently verified ground truth for which alerts objectively require specialist work.
 
 \subsection{Feature Representation and Label Consistency}
 \label{subsec:soctra_features}
@@ -121,7 +117,7 @@ Reporting  & Standardized & A+C & LightGBM
 
 For escalation with standardized labels, LightGBM achieves the highest balanced accuracy among the reported configurations (0.8986) using $A+C$. LSEnsemble reaches the same detection probability (0.8421), but with a higher false-alarm rate. Bayesian MLP provides a different trade-off: it substantially reduces false alarms (0.0154), at the expense of lower detection (0.7042).
 
-This distinction is important for the integrated evaluation. Although LightGBM provides the highest balanced accuracy, Bayesian MLP generates fewer false-positive recommendations. Whether this trade-off improves simulated service performance depends on workload and the L2 analyst capacity shared by ordinary and specialized investigations. These three standardized-label A+C escalation configurations are the fixed classifier operating points used in the confirmatory organizational experiments.
+These differences matter when classifier recommendations guide human investigations. A lower false-alarm probability may reduce unnecessary escalations, even when another classifier has higher balanced accuracy. The three standardized-label A+C escalation operating points are therefore selected for the organizational evaluation introduced in Section~\ref{sec:hls_soc_model}.
 
 \paragraph{Contribution of temporal context.}
 
@@ -174,8 +170,6 @@ These results illustrate how classification costs affect the operating point of 
 \subsection{Implications for SOC Operations}
 \label{subsec:soctra_implications}
 
-The SOCTRA results show that escalation and reporting benefit from different feature representations and classification priorities. Temporal context improves the reported escalation performance, while intrinsic features alone provide strong results for reporting. More importantly, the evaluated classifiers offer different trade-offs between detection and false alarms.
+The results illustrate a practical limitation of evaluating alert triage through classification metrics alone. Classifiers with different detection and false-alarm probabilities may lead to different demands for specialist attention. Whether these differences improve service performance also depends on how investigations are distributed among available analysts.
 
-In the synthetic shared-queue system, these trade-offs alter the demand for L2 analysts. Greater sensitivity can route more alerts to specialized investigations, but false-positive recommendations also consume L2 capacity that would otherwise be available for ordinary investigations. Consequently, classification performance alone does not determine the simulated service outcome.
-
-To examine this interaction, Section~\ref{sec:integrated_framework} combines the empirical SOCTRA escalation operating points with a heterogeneous team that shares one queue. The three SOCTRA-derived classifier operating points correspond to standardized-label A+C escalation results; each recommendation determines one ordinary or specialized investigation. Client reporting remains outside the scope of this downstream service experiment.
+We therefore use the three standardized-label A+C escalation operating points reported above as empirical inputs to the organizational model in Section~\ref{sec:hls_soc_model}. Their historical positive labels provide a proxy for specialist need, not independently verified ground truth. The next section explains how recommendations become investigations and how a shared team selects and processes them. Client reporting is not considered in this downstream evaluation.

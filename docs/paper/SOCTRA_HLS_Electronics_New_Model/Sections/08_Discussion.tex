@@ -4,18 +4,18 @@
 \subsection{Interpretation of the confirmatory findings}
 \label{subsec:interpretation}
 
-The confirmatory results show that HLS-B achieves higher mean $R/N$ than either fixed policy across the tested overload profiles and SOCTRA-derived classifier operating points. The paired experimental design allows these differences to be attributed to alternative work-selection policies within the configured simulation, since all policies process identical generated alert streams.
+The confirmatory results show that WAPS achieves higher mean $R/N$ than either fixed policy across the tested overload profiles and SOCTRA-derived classifier operating points. The paired experimental design allows these differences to be attributed to alternative work-selection policies within the configured simulation, since all policies process identical generated alert streams.
 
-The phase-level results suggest an explanation for this advantage. D1 performs better than P1 during baseline and recovery, whereas P1 improves upon D1 during overload. HLS-B switches between these policies according to recent arrival intensity, potentially benefiting from their complementary behavior under changing demand.
+The phase-level results suggest an explanation for this advantage. CUAS performs better than DOS during baseline and recovery, whereas DOS improves upon CUAS during overload. WAPS switches between these policies according to recent arrival intensity, potentially benefiting from their complementary behavior under changing demand.
 
 This interpretation is consistent with the observed results but does not establish that individual switching decisions are responsible for the entire improvement. The main finding concerns aggregate performance: adaptive selection can achieve a higher quality-and-punctuality outcome than either fixed policy over the tested workload cycles, even without outperforming both policies in every phase.
 
 \subsection{Performance objectives and classifier-induced workload}
 \label{subsec:operational-implications}
 
-The choice of performance measure is central to interpreting the results. HLS-B achieves the highest $R/N$, whereas P1 consistently achieves the highest raw SLA compliance. These findings are not contradictory. Deadline-oriented selection favors timely completion, while the composite metric also accounts for modeled analyst competence and task difficulty.
+The choice of performance measure is central to interpreting the results. WAPS achieves the highest $R/N$, whereas DOS consistently achieves the highest raw SLA compliance. These findings are not contradictory. Deadline-oriented selection favors timely completion, while the composite metric also accounts for modeled analyst competence and task difficulty.
 
-Consequently, the preferred policy depends on the operational objective. If deadline compliance is the primary concern, P1 may be preferable under the tested conditions. The exploratory sensitivity analysis further shows that HLS-B's mean advantage over P1 appears when sufficient weight is assigned to the quality-weighted $R/N$ metric, while P1 leads when only SLA compliance is considered. HLS-B's advantage persisted across the tested difficulty penalties, but this result remains conditional on the synthetic competence-and-difficulty model. The experiments do not establish which objective would be more appropriate in an operational SOC.
+Consequently, the preferred policy depends on the operational objective. If deadline compliance is the primary concern, DOS may be preferable under the tested conditions. The exploratory sensitivity analysis further shows that WAPS's mean advantage over DOS appears when sufficient weight is assigned to the quality-weighted $R/N$ metric, while DOS leads when only SLA compliance is considered. WAPS's advantage persisted across the tested difficulty penalties, but this result remains conditional on the synthetic competence-and-difficulty model. The experiments do not establish which objective would be more appropriate in an operational SOC.
 
 The classifier operating point introduces a second trade-off. Different detection and false-alarm rates change the proportion of alerts routed to specialized investigations. Since L2 analysts can handle both ordinary and specialized work, unnecessary specialized recommendations compete directly with other investigations for the same resources.
 
@@ -26,15 +26,15 @@ This finding highlights an important distinction: classifier operating points in
 \subsection{Operating regimes and adaptive policy selection}
 \label{subsec:load-map-interpretation}
 
-The supplementary experiments extend the analysis beyond the confirmatory workload profiles. Under moderate stationary demand, D1 and HLS-B achieve nearly identical mean $R/N$. As the offered load approaches the estimated processing capacity, performance decreases for all policies, while HLS-B achieves a slightly higher mean.
+The supplementary experiments extend the analysis beyond the confirmatory workload profiles. Under moderate stationary demand, CUAS and WAPS achieve nearly identical mean $R/N$. As the offered load approaches the estimated processing capacity, performance decreases for all policies, while WAPS achieves a slightly higher mean.
 
-The transient experiments reveal that relative policy performance also depends on overload duration and intensity. HLS-B more frequently achieves the highest mean $R/N$ under longer and more intense pulses, while shorter pulses tend to favor D1 or produce ties between D1 and HLS-B.
+The transient experiments reveal that relative policy performance also depends on overload duration and intensity. WAPS more frequently achieves the highest mean $R/N$ under longer and more intense pulses, while shorter pulses tend to favor CUAS or produce ties between CUAS and WAPS.
 
 This pattern is compatible with the behavior expected from a workload-responsive supervisor. A temporary increase in demand must be reflected in the recent-arrival estimate before the controller can change its selection policy. However, the experiments do not isolate the effects of switching delay, queue accumulation, or individual dispatch decisions.
 
 The operating-regime map should therefore be interpreted descriptively. It identifies changes in the relative ranking of policies within the tested grid, not a universal boundary separating regions of optimal operation. The supplementary confidence intervals are pointwise and were not adjusted for multiple comparisons.
 
-The distinction between performance objectives also persists across these regimes. P1 frequently achieves the highest deadline-compliance rate despite not leading the mean $R/N$ ranking. Thus, the operating map characterizes the behavior of the policies with respect to a specific synthetic objective, rather than identifying an overall best policy.
+The distinction between performance objectives also persists across these regimes. DOS frequently achieves the highest deadline-compliance rate despite not leading the mean $R/N$ ranking. Thus, the operating map characterizes the behavior of the policies with respect to a specific synthetic objective, rather than identifying an overall best policy.
 
 \subsection{Relation to previous research}
 \label{subsec:literature-implications}
@@ -60,6 +60,6 @@ Second, every automated recommendation is assumed to be accepted. The model repr
 
 Third, the simulated team operates continuously with fixed eligibility and availability. Real SOCs involve shifts, interruptions, changing workloads, contractual constraints, and organizational practices that may alter both processing capacity and policy effectiveness. The tested demand profiles do not capture the full diversity of operational conditions.
 
-Fourth, the primary outcome incorporates a synthetic competence-and-difficulty score. It measures quality-weighted, deadline-compliant completion within the model, not actual investigative accuracy. Exploratory sensitivity analyses show that policy rankings change with the weight assigned to the quality-weighted metric and that HLS-B's advantage persists over the tested difficulty coefficients; they do not validate the functional form or calibrate it to human investigative performance. The reported confidence intervals describe variability across simulation seeds under fixed assumptions; they do not account for uncertainty in classifier operating points or organizational parameters, and the sensitivity intervals are pointwise rather than simultaneous.
+Fourth, the primary outcome incorporates a synthetic competence-and-difficulty score. It measures quality-weighted, deadline-compliant completion within the model, not actual investigative accuracy. Exploratory sensitivity analyses show that policy rankings change with the weight assigned to the quality-weighted metric and that WAPS's advantage persists over the tested difficulty coefficients; they do not validate the functional form or calibrate it to human investigative performance. The reported confidence intervals describe variability across simulation seeds under fixed assumptions; they do not account for uncertainty in classifier operating points or organizational parameters, and the sensitivity intervals are pointwise rather than simultaneous.
 
 These limitations do not invalidate the comparisons within the configured simulation, but they restrict their external interpretation. Applying the framework to an operational SOC would require validated organizational parameters, realistic workload and staffing data, and prospective evaluation using independently assessed investigation outcomes.

@@ -4,9 +4,18 @@
 \subsection{Organizational model}
 \label{subsec:organization-scope}
 
-The organizational model represents a heterogeneous team of SOC analysts who investigate alerts following automated triage. Two decisions are distinguished: a route recommendation is generated according to a selected SOCTRA-derived classifier operating point, while the work-selection policy determines which pending investigation an available analyst should perform.
+We consider a synthetic SOC in which automated alert triage is combined with work selection by a heterogeneous team of analysts. The model separates two decisions: a classifier recommends the type of investigation required, and a work-selection policy determines which eligible analyst should perform it.
 
-The team consists of five Level 1 (L1) and three Level 2 (L2) analysts, following the analyst levels introduced in Section~\ref{subsec:soctra_data}. All analysts operate with a single shared queue. L1 analysts are eligible for ordinary investigations, whereas the more experienced L2 analysts can perform both ordinary and specialized work. Consequently, specialized investigations compete with ordinary work for L2 analyst capacity. Analyst eligibility, competence, and processing speed may also vary across project classes.
+Figure~\ref{fig:framework} shows how these decisions are connected. Each alert enters a single shared queue after triage and leads to one investigation, rather than passing through successive L1 and L2 stages.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.96\textwidth]{soctra_hls_integrated_architecture.pdf}
+\caption{Integrated SOCTRA--HLS service model. SOCTRA-derived recommendations determine investigation type; CUAS, DOS, or WAPS selects work from a shared queue. L1 analysts handle ordinary investigations, while L2 analysts can handle both ordinary and specialized investigations.}
+\label{fig:framework}
+\end{figure}
+
+As in the historical SOC described in Section~\ref{subsec:soctra_data}, we distinguish Level 1 (L1) and Level 2 (L2) analysts. Here, however, these levels describe roles within the simulated shared-queue organization. L1 analysts can undertake ordinary investigations; L2 analysts can undertake both ordinary and specialized investigations. Specialized work therefore competes with ordinary work for L2 capacity. Analyst competence, speed, and eligibility may also depend on the project class.
 
 The model assumes continuous analyst availability and non-preemptive service. An investigation can begin only when an eligible analyst is available, and ongoing work cannot be interrupted by a newly arriving alert. Investigations remain eligible for processing after their deadlines, although late completion does not count as timely service.
 
@@ -17,7 +26,7 @@ These assumptions define a controlled synthetic organization rather than the sta
 
 Each arriving alert receives a triage recommendation that determines its investigation type. A negative recommendation leads to an ordinary investigation, whereas a positive recommendation leads to a specialized investigation. Recommendations are generated using the detection and false-alarm probabilities of the selected classifier operating point. The recommendation is assumed to be accepted automatically, and each alert generates exactly one investigation.
 
-The distinction between correct and incorrect recommendations is important for the resulting workload. True-positive recommendations direct alerts requiring specialized attention to investigations eligible only for L2 analysts. False positives also generate specialized investigations, unnecessarily consuming L2 capacity. Conversely, false negatives are routed to ordinary investigation despite their higher modeled difficulty.
+A correct positive recommendation creates a specialized investigation for L2 analysts. A false positive does the same when specialized work is not needed, consuming L2 capacity unnecessarily. A false negative creates an ordinary investigation even though the alert meets the model's reference condition for specialist need. Such an investigation may be assigned to L1 or L2.
 
 Formally, let $Y_a\in\{0,1\}$ represent the synthetic reference indicator of specialist need for alert $a$, and let $R_a\in\{0,1\}$ denote its triage recommendation. The conditional recommendation probabilities are
 
@@ -29,11 +38,9 @@ P(R_a=1\mid Y_a=0)=p_{\mathrm{FA}},
 
 where $p_{\mathrm D}$ is the detection probability and $p_{\mathrm{FA}}$ is the false-alarm probability. The work-selection policies do not observe the reference indicator or whether a recommendation is correct.
 
-The synthetic reference prevalence is derived from the standardized SOCTRA escalation labels and is used as a proxy for specialist need. To generate this reference condition, alert difficulty follows a $\operatorname{Beta}(2,2)$ distribution, and specialist need is assigned to alerts whose difficulty exceeds a threshold chosen to reproduce the reference prevalence.
+The reference indicator is constructed from alert difficulty $q_a$: specialist need is represented by $Y_a=1$ when $q_a>q_0$, and ordinary need by $Y_a=0$ otherwise. The threshold $q_0$ is chosen to reproduce a reference prevalence $\pi$ derived from standardized SOCTRA escalation labels. This is a modeling choice, not an independently observed measure of which alerts need specialist investigation. The difficulty distribution and numerical values of $\pi$ and $q_0$ are given in Section~\ref{subsec:confirmatory-config}.
 
-Specifically, the prevalence is $\pi=19/14{,}449$, and the difficulty threshold is $q_0=0.9789151$. These values define the experimental generator; they do not establish the actual prevalence of necessary specialist investigations in an operational SOC.
-
-Unlike the original SOCTRA workflow, the simulated organization does not involve sequential escalation from L1 to L2, repeated investigation, or human override. Each alert generates a single investigation assigned directly to an eligible analyst. This design allows the consequences of classification errors to be evaluated through their effect on task allocation and shared analyst capacity.
+Unlike the original workflow, the model assumes that recommendations are accepted without human override. It does not include sequential escalation, repeated investigations, or subsequent correction of a triage decision. This isolates the effects of classification errors on the initial allocation of work and on shared analyst capacity.
 
 \subsection{Task effort, analyst speed, and competence}
 \label{subsec:task-service}
@@ -45,10 +52,9 @@ Task effort depends on the synthetic difficulty $q_a$ of alert $a$. It is define
 \begin{equation}
 \label{eq:task-effort}
 W(q_a)=1+\beta(q_a-0.5),
-\qquad \beta=1,
 \end{equation}
 
-where $q_a\in[0,1]$ and $\beta$ controls the effect of difficulty on effort. Under the configured difficulty distribution, the mean task effort is one work unit.
+where $q_a\in[0,1]$ and $\beta$ controls how strongly difficulty affects effort. The parameter $\beta$ is set in Section~\ref{subsec:confirmatory-config}.
 
 Analysts differ in their processing speed across project classes. For analyst $i$ and project class $k$, let $b_{\ell_i k}$ denote the level-specific base service time and $u_{ik}$ the individual duration factor. The corresponding service rate is
 
@@ -70,79 +76,87 @@ b_{\ell_i k(a)}u_{ik(a)}
 
 where $k(a)$ identifies the project class of the alert.
 
-Analyst competence is modeled independently of service speed. Let $c_{ik}$ represent the competence of analyst $i$ for project class $k$. The quality contribution assigned to a completed investigation is
+Analyst competence is modeled independently of service speed. Let $c_{ik}$ represent the competence of analyst $i$ for project class $k$. We assign the following synthetic quality score to investigation $a$ when it is completed by analyst $i$:
 
 \[
-c_{ik(a)}(1-0.35q_a).
+c_{ik(a)}(1-\gamma q_a),
 \]
 
-This expression represents a synthetic competence-and-difficulty score, not an observed probability of investigative correctness. The linear difficulty adjustment and its coefficient of 0.35 are modeling assumptions rather than empirically calibrated relationships. The score is intended to distinguish work-selection policies that may complete similar numbers of investigations but assign them to analysts with different modeled competencies.
+where $\gamma$ controls the difficulty penalty. This score is not an observed probability of investigative correctness. It allows policies with similar completion rates to be distinguished by the modeled competence of the assigned analysts. Its experimental value is specified in Section~\ref{subsec:confirmatory-config}.
 
 The service parameters and competence profiles are fixed synthetic inputs. Difficulty influences service effort once, and no additional error-specific multiplier is applied to the service time of false-positive or false-negative investigations.
 
-\subsection{Fixed work-selection policies: D1 and P1}
+
+\subsection{Fixed work-selection policies: CUAS and DOS}
 \label{subsec:selection-rules}
 
-The organizational model compares two fixed policies with different priorities: D1 emphasizes task--analyst suitability while accounting for urgency, whereas P1 prioritizes investigations according to their remaining time before deadline.
+We consider two fixed work-selection policies: Competence- and Urgency-Aware Selection (CUAS) and Deadline-Oriented Selection (DOS). CUAS accounts for investigation urgency and analyst competence, whereas DOS prioritizes investigations at risk of missing their deadlines. Both policies operate on the same shared queue and respect the eligibility constraints of L1 and L2 analysts.
 
-D1 implements decentralized, competence- and urgency-aware selection. The simulator initializes the Python pseudo-random generator once per episode with the \texttt{random.Random} class and the episode's \texttt{random\_seed}. At each dispatch event, it uses this generator to shuffle the available analysts before considering them sequentially. For analyst $i$ and eligible alert $a$, with forecast service duration $\widehat{T}_{ia}$, current time $t$, and deadline $d_a$, temporal risk is
+\textbf{CUAS.} CUAS follows a decentralized approach in which available analysts are considered sequentially in random order. Each analyst selects one eligible investigation from the shared queue, which is then removed from consideration by the remaining analysts.
+
+The selection accounts for the risk of missing the investigation deadline. For analyst $i$ and investigation $a$, this risk is defined as
+
 \begin{equation}
-r_{ia}(t)=\min\!\left(1,\max\!\left(0,\frac{\widehat{T}_{ia}-(d_a-t)}{\widehat{T}_{ia}}\right)\right).
+r_{ia}(t)=
+\min\!\left(
+1,
+\max\!\left(
+0,
+\frac{\widehat{T}_{ia}-(d_a-t)}{\widehat{T}_{ia}}
+\right)
+\right),
 \end{equation}
-For each analyst in the shuffled order, D1 selects one alert from the remaining eligible queue by ascending lexicographic key $(-r_{ia},-c_{ia},m_a,d_a,t_a^{\mathrm{arr}},\mathrm{id}_a)$, where $c_{ia}$ is that analyst's modeled competence, $m_a$ is the number of other analysts in the dispatch's available set eligible for the alert's task class, and $t_a^{\mathrm{arr}}$ is its arrival time. Thus, priorities are descending temporal risk, descending own competence, and ascending eligible-peer count; ties are resolved by earlier deadline, earlier arrival, and alert identifier. The selected alert is removed before the next analyst is considered. D1 is therefore sequential and decentralized, not a global assignment optimization. This description refers to the frozen D1 policy used in the comparison; D1-L and D1-S are distinct correction variants and are not used here.
 
-P1 follows a deadline-oriented approach based on predicted post-service slack. For analyst $i$ and alert $a$, slack at time $t$ is defined as
+where $\widehat{T}_{ia}$ is the estimated service time, $d_a$ is the investigation deadline, and $t$ is the current time. The risk ranges from zero, when sufficient time remains, to one, when the deadline has already passed.
+
+CUAS first prioritizes investigations with higher deadline risk. Among investigations with equal risk, it favors those for which the analyst has greater competence. It then gives preference to investigations that can be handled by fewer of the other available analysts, preserving flexibility in the allocation of work. Remaining ties are resolved by deadline, arrival time, and a fixed identifier. This procedure produces a sequence of individual selections rather than a globally optimized assignment.
+
+\textbf{DOS.} DOS prioritizes investigations according to their predicted remaining time after service, or \emph{slack}. For analyst $i$ and investigation $a$, the slack at time $t$ is
 
 \begin{equation}
 \label{eq:p1-slack}
-\sigma_{ia}(t)
-=
-d_a-t-\widehat T_{ia},
+\sigma_{ia}(t)=d_a-t-\widehat{T}_{ia}.
 \end{equation}
 
-where $d_a$ is the alert's absolute deadline and $\widehat T_{ia}$ is the forecast service duration available to the policy. P1 selects the eligible investigation with the smallest predicted slack, giving priority to tasks at greatest risk of missing their deadline.
+DOS selects the eligible investigation with the smallest slack, giving priority to work at greatest risk of missing its deadline. Unlike CUAS, it does not explicitly favor greater analyst competence when selecting investigations.
 
-Both policies operate on the same shared queue, use the same analyst eligibility constraints and service forecasts, and preserve non-preemptive execution. They differ in how pending investigations are prioritized, not in the resources or information available to them.
+Both policies use the same analyst resources, service-time estimates, and eligibility rules. They differ only in how they select pending investigations, allowing us to examine the trade-off between competence-aware and deadline-oriented work selection.
 
-\subsection{Workload-adaptive policy selection: HLS-B}
+\subsection{Workload-Adaptive Policy Selection}
 \label{subsec:waps}
 
-The adaptive policy, denoted HLS-B, implements Workload-Adaptive Policy Selection (WAPS). Rather than defining a new dispatch rule, it switches between D1 and P1 according to recent system-wide demand.
+The relative effectiveness of CUAS and DOS may change with incoming demand. To account for these changes, we consider Workload-Adaptive Policy Selection (WAPS), a supervisory mechanism that switches between the two fixed policies according to recent alert arrivals. WAPS starts with CUAS and retains it under moderate demand. When incoming demand increases sufficiently, it switches to DOS to prioritize deadline compliance. As demand decreases, it returns to CUAS. The underlying selection rules remain unchanged.
 
-HLS-B begins in D1 mode. As workload pressure increases, it can switch to the deadline-oriented P1 policy. When pressure decreases, it returns to D1. The underlying work-selection rules remain unchanged.
-
-The switching decision is based on the observed alert arrival rate over a trailing window:
+Workload pressure is estimated from the number of alerts received during a recent observation window. The estimated arrival rate and relative workload pressure at time $t$ are defined as
 
 \begin{equation}
 \label{eq:waps-pressure}
-\widehat\lambda_w(t)
+\widehat{\lambda}_w(t)
 =
 \frac{1}{w}
 \sum_a
 \mathbb{I}(t-w<t_a\le t),
 \qquad
-\widehat\rho_w(t)
+\widehat{\rho}_w(t)
 =
-\frac{\widehat\lambda_w(t)}
-{\mu_{\mathrm{shared}}},
+\frac{\widehat{\lambda}_w(t)}
+{\mu_{\mathrm{ref}}},
 \end{equation}
 
-where $t_a$ is the arrival time of alert $a$, $w$ is the observation-window duration, $\widehat\lambda_w(t)$ is the estimated arrival rate, and $\mu_{\mathrm{shared}}$ is a reference processing capacity for the shared team.
+where $t_a$ denotes the arrival time of alert $a$, $w$ is the observation-window duration, $\widehat{\lambda}_w(t)$ is the estimated arrival rate, and $\mu_{\mathrm{ref}}$ is a reference processing capacity for the shared team. The estimated pressure therefore expresses recent demand relative to the team's reference capacity.
 
-The configured window is four hours, and the capacity reference is obtained from a linear-programming assignable-flow calculation. HLS-B switches to P1 when estimated pressure reaches 1.20 and returns to D1 when it falls to 1.05. The difference between these thresholds introduces hysteresis, preventing repeated switching around a single threshold.
+WAPS uses two switching thresholds. When the estimated pressure reaches an upper threshold, the active policy changes from CUAS to DOS. When pressure falls to a lower threshold, the system returns to CUAS. This hysteresis avoids frequent switching when workload fluctuates around a single threshold.
 
-The capacity reference is approximately 31.4 alerts per hour. It provides a normalization for workload pressure, not a measured sustainable throughput or a guarantee of deadline compliance.
+The mechanism relies exclusively on observed alert arrivals. It does not require knowledge of future demand, queue length, hidden specialist-need labels, or investigation outcomes. It also does not learn new work-selection rules or update the existing policies. Its adaptive behavior comes entirely from selecting between two fixed strategies.
 
-Importantly, HLS-B uses only recent arrivals to estimate pressure. It does not observe future demand, hidden specialist-need labels, or realized investigation quality. Nor does it learn or modify the underlying policies from investigation outcomes.
-
-Because pressure is estimated over a finite window, switching may lag behind changes in demand. Short overload periods may also end before the controller reaches a stable operating mode. These properties are part of the fixed adaptive policy evaluated in the experiments.
+Because workload is estimated over a finite observation window, changes in the active policy may lag behind changes in demand. The response also depends on the observation-window duration and the switching thresholds. These parameters, together with the reference capacity and their values in the evaluated configuration, are specified in Section~\ref{subsec:confirmatory-config}.
 
 \subsection{Deadlines and performance evaluation}
 \label{subsec:organizational-outcomes}
 
-Each investigation has an absolute deadline determined by the severity of its originating alert. The configured deadlines are one hour for critical alerts, four hours for high-severity alerts, and twelve hours for medium-severity alerts. Waiting and active service both consume the available time.
+Each investigation has an absolute deadline determined by the severity of its originating alert. Waiting and active service both consume the available time. Investigations may continue after their deadlines, although late completions do not contribute to deadline-compliant performance.
 
-The primary performance measure combines timely completion with the synthetic competence-and-difficulty score. Let $N$ denote the number of admitted alerts, $T_a^{\mathrm{fin}}$ the completion time of alert $a$, $d_a$ its absolute deadline, and $c_a$ the modeled competence of the analyst assigned to it. The metric is
+The primary performance measure combines timely completion with the synthetic competence-and-difficulty score. Let $N$ denote the number of admitted alerts, $T_a^{\mathrm{fin}}$ the completion time of investigation $a$, $d_a$ its absolute deadline, $T_{\mathrm{eval}}$ the evaluation cutoff, and $c_a$ the modeled competence of the analyst assigned to it. With $q_a$ denoting alert difficulty and $\gamma$ its quality penalty, the metric is
 
 \begin{equation}
 \label{eq:rn-shared}
@@ -150,14 +164,12 @@ The primary performance measure combines timely completion with the synthetic co
 =
 \frac{1}{N}\sum_{a=1}^{N}
 \mathbb{I}(T_a^{\mathrm{fin}}\le d_a)
-\mathbb{I}(T_a^{\mathrm{fin}}\le336)
-c_a(1-0.35q_a).
+\mathbb{I}(T_a^{\mathrm{fin}}\le T_{\mathrm{eval}})
+c_a(1-\gamma q_a).
 \end{equation}
 
-The indicator function $\mathbb{I}(\cdot)$ equals one when its condition is satisfied and zero otherwise. The evaluation cutoff is 336 hours, while arrivals are admitted during the first 168 hours of each episode.
+The indicator function $\mathbb{I}(\cdot)$ equals one when its condition is satisfied and zero otherwise. An investigation contributes to $R/N$ only when completed both within its deadline and before the evaluation cutoff. All admitted alerts remain in the denominator, including those completed late or still pending at the cutoff.
 
-An investigation contributes to $R/N$ only when it is completed both within its deadline and before the evaluation cutoff. Its contribution is then weighted by the modeled competence-and-difficulty score. All admitted alerts remain in the denominator, including those completed late or still pending at the cutoff.
+This metric differs from raw SLA compliance, which measures the fraction of alerts completed on time without weighting their modeled quality. Consequently, policy rankings under $R/N$ are conditional on the chosen synthetic quality function. Its sensitivity to alternative quality weights and difficulty penalties is examined in Section~\ref{sec:integrated_results}.
 
-This metric differs from raw SLA compliance, which measures the fraction of alerts completed on time without weighting their modeled quality. The distinction is essential: a policy may maximize timely completion without maximizing the quality-weighted outcome. Consequently, policy rankings under $R/N$ are conditional on the chosen synthetic quality function. Its sensitivity to alternative quality weights and difficulty penalties is examined in separate exploratory analyses in Section~\ref{sec:integrated_results}; these analyses are not part of the prespecified confirmatory tests.
-
-Additional measures include waiting and resolution times, queue length, resource utilization, late and pending investigations, and the allocation of ordinary and specialized work among analysts. Together, these measures help explain the observed system behavior without treating the synthetic quality score as verified investigative accuracy.
+Additional measures include waiting and resolution times, queue length, resource utilization, late and pending investigations, and the allocation of ordinary and specialized work among analysts. Together, these measures characterize system behavior without treating the synthetic quality score as verified investigative accuracy.

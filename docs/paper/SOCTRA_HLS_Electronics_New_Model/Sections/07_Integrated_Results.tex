@@ -1,14 +1,14 @@
 \section{Confirmatory and Supplementary Results}
 \label{sec:integrated_results}
 
-The confirmatory simulations use a shared-queue team of five L1 and three L2 analysts, with the eligibility constraints and work-selection policies defined in Section~\ref{sec:hls_soc_model}. The experiments combine three SOCTRA-derived classifier operating points, two temporary overload profiles, and three work-selection policies (D1, P1, and HLS-B), using 100 paired simulation seeds per condition.
+We first test whether WAPS improves the quality-weighted outcome relative to the two fixed policies. We then examine an important qualification: the policy that performs best on $R/N$ is not necessarily the one that completes the most investigations before their deadlines. Finally, we investigate why the policies differ and how their relative performance changes with workload and with the chosen performance measure.
 
-\subsection{Primary test and effect estimates}
+\subsection{Confirmatory performance of WAPS}
 \label{subsec:primary-results}
 
-In the primary confirmatory condition, HLS-B achieves higher mean $R/N$ than both the competence-oriented D1 policy and the deadline-oriented P1 policy. The paired improvements are approximately 0.031 and 0.027, respectively. Both comparisons satisfy the prespecified intersection-union test (joint $p<0.001$), with paired 95\% confidence intervals excluding zero.
+WAPS achieves the highest mean $R/N$ in all six confirmatory conditions (Table~\ref{tab:rn-means}). In the prespecified primary condition, based on LightGBM and the shorter overload profile, its mean improvement is approximately 0.031 over CUAS and 0.027 over DOS. Both paired differences are positive, and the joint confirmatory test gives $p<0.001$. This supports the primary hypothesis: WAPS improves the quality-weighted, deadline-compliant outcome over \emph{both} fixed policies under the same workload. The result is not merely a difference in average scores; it is supported by the prespecified paired test.
 
-Table~\ref{tab:rn-means} summarizes mean $R/N$ across all six confirmatory conditions. HLS-B achieves the highest mean in every tested combination of SOCTRA-derived classifier operating point and overload profile.
+The same result holds across the other classifier operating points and the longer overload profile. All five secondary joint comparisons remain significant after Holm correction (Table~\ref{tab:secondary-contrasts}). The improvement is therefore consistent across the six tested conditions, despite their different error rates and overload patterns.
 
 \begin{table}[ht]
 \caption{Mean $R/N$ across 100 paired seeds per profile-classifier condition. Higher values indicate a higher synthetic quality-and-punctuality composite under the specified model.}
@@ -16,7 +16,7 @@ Table~\ref{tab:rn-means} summarizes mean $R/N$ across all six confirmatory condi
 \centering
 \begin{tabular}{llrrr}
 \toprule
-Pulse profile & Classifier & D1 & P1 & HLS-B\\
+Pulse profile & Classifier & CUAS & DOS & WAPS\\
 \midrule
 4.5-fold / 24 h & LightGBM A+C & 0.5844 & 0.5886 & \textbf{0.6153}\\
 4.5-fold / 24 h & LSEnsemble A+C & 0.5848 & 0.5902 & \textbf{0.6161}\\
@@ -28,7 +28,7 @@ Pulse profile & Classifier & D1 & P1 & HLS-B\\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:primary-outcomes} illustrates the policy outcomes for the two confirmatory overload profiles under LightGBM. It also highlights the different rankings obtained when performance is assessed using $R/N$ or raw SLA compliance.
+Figure~\ref{fig:primary-outcomes} provides a more direct view of the contrast between the two performance objectives. The results for LightGBM are representative of the different policy rankings observed across the three classifiers.
 
 \begin{figure}[ht]
 \centering
@@ -38,13 +38,12 @@ Figure~\ref{fig:primary-outcomes} illustrates the policy outcomes for the two co
 \label{fig:primary-outcomes}
 \end{figure}
 
-
-\subsection{Raw SLA and resolution status}
+\subsection{Deadline compliance tells a different story}
 \label{subsec:sla-results}
 
-The ranking changes when performance is measured solely by deadline compliance. P1 achieves the highest raw SLA rate in every confirmatory condition, although its advantage over HLS-B is small. The corresponding results are reported in Table~\ref{tab:sla-means}.
+The ranking changes when we consider only whether investigations finish on time. DOS gives the highest raw SLA compliance in every confirmatory condition (Table~\ref{tab:sla-means}). WAPS is close to DOS on this measure, but does not surpass it. This is not a contradiction: DOS selects investigations according to deadline pressure, while $R/N$ also reflects the synthetic competence-and-difficulty score.
 
-This difference is central to interpreting the experiment. P1 prioritizes timely completion, whereas $R/N$ also rewards the modeled competence and difficulty of completed investigations. Consequently, HLS-B's superiority on $R/N$ does not imply superiority in raw SLA compliance.
+All investigations admitted during the confirmatory episodes are completed before the evaluation cutoff. Investigations that do not meet the SLA are therefore late, rather than unresolved. The distinction between $R/N$ and raw SLA is a substantive result: the preferred policy depends on what the organization values.
 
 \begin{table}[ht]
 \caption{Raw SLA rate across 100 paired seeds per condition. SLA is the percentage of admitted alerts completed by both their absolute deadline and the evaluation cutoff.}
@@ -52,7 +51,7 @@ This difference is central to interpreting the experiment. P1 prioritizes timely
 \centering
 \begin{tabular}{llrrr}
 \toprule
-Pulse profile & Classifier & D1 (\%) & P1 (\%) & HLS-B (\%)\\
+Pulse profile & Classifier & CUAS (\%) & DOS (\%) & WAPS (\%)\\
 \midrule
 4.5-fold / 24 h & LightGBM A+C & 84.67 & \textbf{90.23} & 90.07\\
 4.5-fold / 24 h & LSEnsemble A+C & 84.65 & \textbf{90.25} & 90.06\\
@@ -64,18 +63,15 @@ Pulse profile & Classifier & D1 (\%) & P1 (\%) & HLS-B (\%)\\
 \end{tabular}
 \end{table}
 
-All admitted investigations were completed within the evaluation horizon. Thus, non-punctual investigations correspond to late completions rather than unresolved cases. The additional evaluation period allows the system to process accumulated work without changing the original deadline classification.
-
-
-\subsection{Secondary confirmatory comparisons}
+\subsection{Consistency across confirmatory conditions}
 \label{subsec:secondary-results}
 
-The five secondary confirmatory conditions support the same conclusion as the primary test. HLS-B achieves the highest mean $R/N$ in every condition, and all joint comparisons remain statistically significant after Holm correction.
+The secondary comparisons show that the gain is not confined to the primary LightGBM scenario. WAPS improves on both fixed policies under the other two classifier operating points and the longer overload, with positive paired confidence intervals. Every joint test remains significant after Holm correction ($p<0.001$). Table~\ref{tab:secondary-contrasts} reports the effect estimates and their uncertainty.
 
-Table~\ref{tab:secondary-contrasts} reports the paired improvements and their confidence intervals. All Holm-adjusted joint tests yield $p<0.001$. Complementary bootstrap intervals also exclude zero for all comparisons with the fixed policies.
+This consistency is evidence for the tested workload profiles and classifier operating points. It does not imply that WAPS is preferable for every possible staffing level, workload, or organizational setting.
 
 \begin{table}[ht]
-\caption{Secondary confirmatory comparisons. $\Delta_D$ and $\Delta_P$ denote the paired mean improvements of HLS-B over D1 and P1, respectively. Confidence intervals are two-sided paired 95\% $t$ intervals. Holm-adjusted $p$-values refer to the joint intersection-union tests across the five secondary conditions.}
+\caption{Secondary confirmatory comparisons. $\Delta_D$ and $\Delta_P$ denote the paired mean improvements of WAPS over CUAS and DOS, respectively. Confidence intervals are two-sided paired 95\% $t$ intervals. Holm-adjusted $p$-values refer to the joint intersection-union tests across the five secondary conditions.}
 \label{tab:secondary-contrasts}
 \centering
 \small
@@ -115,17 +111,14 @@ Holm $p$\\
 \end{tabular}
 \end{table}
 
-The consistency of these results across different detection and false-alarm rates strengthens the confirmatory evidence within the tested configurations. However, the comparisons do not establish that HLS-B will outperform the fixed policies under arbitrary workload, staffing, or organizational conditions.
-
-
-\subsection{Complementarity across baseline, pulse, and recovery}
+\subsection{Why adaptation can help: complementary policies}
 \label{subsec:phase-results}
 
-The phase-level analysis helps interpret the aggregate advantage of HLS-B. The two fixed policies exhibit complementary behavior across the workload cycle.
+The results by workload phase help explain the aggregate advantage of WAPS. CUAS achieves higher $R/N$ than DOS for alerts arriving during baseline operation and recovery. During the overload pulse, the ranking reverses: DOS performs better than CUAS. The fixed policies therefore have complementary strengths rather than a single consistent ordering.
 
-During baseline operation, D1 achieves higher $R/N$ than P1, consistent with the benefit of competence-oriented work selection when deadline pressure is limited. During overload, P1 becomes more effective relative to D1 as deadline risk increases. Once the arrival rate returns to baseline, D1 again performs better than P1.
+WAPS follows CUAS under moderate demand and can switch to DOS as arrivals increase. Its phase-level outcomes are generally close to the better fixed policy (Table~\ref{tab:phase-rn} and Figure~\ref{fig:phase-complementarity}). It does not have to win every phase to achieve the best overall mean. Backlogs also persist beyond the overload itself, so recovery outcomes cannot be explained by the current arrival rate alone.
 
-HLS-B switches between these policies according to recent workload. As shown in Table~\ref{tab:phase-rn} and Figure~\ref{fig:phase-complementarity}, its performance is close to the better fixed policy in each phase, although it does not necessarily match or exceed that policy in every period.
+These observations support the proposed interpretation of WAPS, but they do not isolate the causal effect of each individual switching decision.
 
 \begin{table}[ht]
 \caption{LightGBM A+C phase-cohort $R/N$, averaged across 100 paired seeds. Cohorts are classified by alert arrival phase.}
@@ -134,7 +127,7 @@ HLS-B switches between these policies according to recent workload. As shown in 
 \small
 \begin{tabular}{llrrr}
 \toprule
-Profile & Arrival cohort & D1 $R/N$ & P1 $R/N$ & HLS-B $R/N$\\
+Profile & Arrival cohort & CUAS $R/N$ & DOS $R/N$ & WAPS $R/N$\\
 \midrule
 4.5-fold/24 h & Baseline & .6799 & .6307 & .6799\\
  & Pulse & .4694 & .5419 & .5438\\
@@ -150,26 +143,18 @@ Profile & Arrival cohort & D1 $R/N$ & P1 $R/N$ & HLS-B $R/N$\\
 \centering
 \includegraphics[width=0.94\textwidth]
 {soctra_hls_phase_complementarity.pdf}
-\caption{Phase-cohort $R/N$ under LightGBM A+C. Deadline-oriented selection improves upon D1 during overload, whereas competence-oriented selection performs better during baseline and recovery. HLS-B combines the two policies, without necessarily dominating both in every phase.}
+\caption{Phase-cohort $R/N$ under LightGBM A+C. Deadline-oriented selection improves upon CUAS during overload, whereas competence-oriented selection performs better during baseline and recovery. WAPS combines the two policies, without necessarily dominating both in every phase.}
 \label{fig:phase-complementarity}
 \end{figure}
 
-The paired phase comparisons are consistent with this interpretation. Under both overload profiles, HLS-B substantially improves upon D1 during the pulse, while its recovery performance remains close to D1. However, these observations do not isolate the causal contribution of individual switching decisions.
-
-Queue evolution and mode transitions further illustrate the response to temporary overload. During the pulse, system utilization approaches saturation and a substantial backlog accumulates. HLS-B switches between its operating modes as recent demand changes, while queued investigations may continue to affect performance after the arrival rate returns to baseline.
-
-Together, these observations suggest that adaptive selection benefits from the complementary behavior of the fixed policies across workload phases, rather than from consistently outperforming both policies at every instant.
-
-
-
-\subsection{SOCTRA operating points and L2 analyst workload}
+\subsection{How classifier errors affect specialist work}
 \label{subsec:senior-results}
 
-The SOCTRA-derived classifier operating point determines the proportion of alerts routed to specialized investigations. Because only L2 analysts can handle these investigations, classification errors directly affect the demand placed on this group. In particular, false-positive recommendations consume L2 capacity that could otherwise be used for ordinary investigations.
+The classifier operating point changes the number of investigations that require L2 analysts. Because specialist need is rare in the synthetic reference population, false-positive recommendations account for most specialized investigations. LightGBM and LSEnsemble illustrate the effect: they have the same detection probability, but the higher false-alarm rate of LSEnsemble generates more specialized work. Bayesian MLP produces fewer specialized recommendations, while also detecting fewer reference-positive alerts.
 
-This effect is especially relevant because the reference prevalence of specialist need is very low. Consequently, most specialized recommendations correspond to false positives rather than true positives. LightGBM and LSEnsemble illustrate this relationship: both have the same detection probability, but LSEnsemble has a higher false-alarm rate and therefore generates more specialized investigations. Bayesian MLP, in contrast, produces fewer specialized recommendations, although at the expense of a lower detection probability.
+However, the classifier determines the \emph{type} of investigation, not how all L2 time is spent. L2 analysts can also undertake ordinary investigations. Figure~\ref{fig:senior-workload} shows that, under LightGBM, DOS uses substantially fewer L2 service hours than CUAS or WAPS in both overload profiles. The main difference lies in ordinary investigations, rather than specialized ones.
 
-However, the demand generated by the classifier does not fully determine how L2 capacity is used. Since L2 analysts are also eligible for ordinary investigations, their actual workload depends on the work-selection policy. Figure~\ref{fig:senior-workload} shows the service hours allocated to ordinary and specialized investigations under the LightGBM operating point.
+Despite changes in specialist demand across classifiers, the overall $R/N$ and SLA results remain relatively similar (Tables~\ref{tab:rn-means} and~\ref{tab:sla-means}). Thus, additional false alarms increase the demand reserved for L2, but their effect on collective performance depends on the work-selection policy and the flexibility of the shared team.
 
 \begin{figure}[ht]
 \centering
@@ -178,98 +163,80 @@ However, the demand generated by the classifier does not fully determine how L2 
 \label{fig:senior-workload}
 \end{figure}
 
-The figure reveals substantial differences in L2 resource utilization across work-selection policies. In both overload profiles, D1 assigns considerably fewer service hours to L2 analysts than P1 and HLS-B. Most of this difference concerns ordinary investigations, since specialized investigations represent a relatively small fraction of the workload.
-
-This behavior reflects how the policies use the flexibility of L2 analysts. Their ability to handle ordinary work allows them to contribute beyond the investigations requiring specialized expertise. The extent to which this additional capacity is used depends on the selection rule and the workload conditions.
-
-Despite the differences in specialized demand generated by the three classifier operating points, the resulting system-level $R/N$ and SLA values remain relatively close. Thus, a higher false-alarm rate increases the demand for L2-only investigations, but does not necessarily produce a proportional deterioration in overall service performance.
-
-These results illustrate two distinct but connected mechanisms: SOCTRA determines the composition of the investigation workload, while the work-selection policy determines how the available L1 and L2 resources are used to process it.
-
-
-
-\subsection{Sensitivity to the Performance Objective}
+\subsection{Sensitivity to the performance objective}
 \label{subsec:metric-sensitivity}
 
-The previous results show that the relative performance of HLS-B and P1 depends on how system performance is measured. P1 achieves higher deadline compliance (SLA), whereas HLS-B performs better under $R/N$, which also accounts for the modeled competence of the assigned analyst and investigation difficulty. Since this quality component is synthetic, we examine how the choice of performance measure affects the comparison between the two policies.
-
-We first consider a weighted combination of the two metrics:
+The opposite rankings of WAPS and DOS on $R/N$ and SLA raise a basic question: how much does the conclusion depend on the weight assigned to synthetic quality? To examine this, we combine the two measures:
 
 \begin{equation}
 J_{\lambda,s}=(1-\lambda)\,\mathrm{SLA}_s+\lambda\,(R/N)_s,\qquad 0\leq\lambda\leq1,
 \end{equation}
 
-where $s$ identifies a simulation seed and $\lambda$ controls the contribution of the original quality-weighted metric. At $\lambda=0$, performance is measured exclusively by deadline compliance, while $\lambda=1$ recovers the original $R/N$. Intermediate values represent different compromises between the two measures.
+where $s$ denotes a paired simulation seed and $\lambda$ determines the weight of the quality-adjusted outcome. At $\lambda=0$, only deadline compliance matters; at $\lambda=1$, the measure is $R/N$. This comparison uses the numerical scales of these two metrics and should not be interpreted as an empirically calibrated operational preference.
 
-For each value of $\lambda$, we compare HLS-B and P1 using the same simulated alerts. Because P1 achieves higher SLA but lower $R/N$, the mean performance difference between the policies increases linearly with $\lambda$, changing from negative to positive. The point at which this difference crosses zero identifies the weight for which both policies achieve the same mean performance.
+As Figure~\ref{fig:sensitivity-lambda-p1} shows, DOS has the higher mean when only SLA is considered, while WAPS becomes preferable as the weight of $R/N$ increases. The mean differences cross zero at weights between 0.056 and 0.146 across the confirmatory conditions. These crossings locate changes in the \emph{mean} ranking; they are not themselves statistical significance tests.
 
-Figure~\ref{fig:sensitivity-lambda-p1} shows this relationship for the six confirmatory conditions, grouped by overload profile. The horizontal axis focuses on $0\leq\lambda\leq0.20$, where all crossings occur. Negative differences favor P1, while positive differences favor HLS-B. The crossing points range from $\lambda=0.056$ to $0.146$, depending on the classifier and overload profile. Thus, even a relatively small contribution from the quality-weighted metric is sufficient to reverse the mean policy ranking. However, these crossings describe differences in mean performance and do not, by themselves, establish statistical significance.
-
-A second analysis examines whether the advantage of HLS-B depends on the particular penalty assigned to investigation difficulty. The original $R/N$ reduces the contribution of more difficult investigations using a coefficient of 0.35. Since this value is not empirically calibrated, we replace it with a variable parameter $\gamma$:
+We also varied the difficulty penalty in the synthetic quality score:
 
 \begin{equation}
 J_{\gamma}=\frac{1}{N}\sum_{a=1}^{N} I_a c_a(1-\gamma q_a),
 \end{equation}
 
-where $I_a$ indicates completion before both the investigation deadline and the evaluation cutoff, $c_a$ is the modeled competence of the assigned analyst, and $q_a$ is the investigation difficulty. Setting $\gamma=0$ removes the difficulty penalty, whereas increasing $\gamma$ reduces the contribution of more difficult investigations. The original metric is recovered at $\gamma=0.35$.
+where $I_a$ indicates completion before both the deadline and evaluation cutoff, $c_a$ is the assigned analyst's modeled competence, and $q_a$ is alert difficulty. The original measure corresponds to $\gamma=0.35$. Across the tested values $\gamma\in\{0,0.175,0.35,0.50\}$, WAPS retains the highest mean in all six conditions, and the paired confidence intervals for its differences from both fixed policies remain positive.
 
-We evaluated $\gamma\in\{0,0.175,0.35,0.50\}$. HLS-B retained the highest mean performance in all six conditions throughout this range, and the paired 95\% confidence intervals for its differences against D1 and P1 remained positive. Thus, the observed advantage does not depend exclusively on the original difficulty-penalty coefficient.
+Together, these exploratory checks show that the advantage of WAPS is sensitive to the balance between punctuality and synthetic quality, but is not driven solely by the chosen difficulty penalty. They do not validate the synthetic quality score against real investigative outcomes.
 
-These exploratory analyses distinguish two aspects of the proposed performance measure. The relative ranking of HLS-B and P1 depends on the importance assigned to the quality-weighted outcome, but the advantage of HLS-B persists across the tested difficulty penalties. These findings do not validate the synthetic quality model or establish superiority under arbitrary performance objectives. Detailed results and uncertainty estimates are provided in the supplementary sensitivity-analysis materials.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.88\textwidth]{soctra_hls_sensitivity_lambda.pdf}
-\caption{Sensitivity of the mean performance difference between HLS-B and P1 to the weighting of the quality-adjusted metric. The two panels correspond to the 4.5-fold/24 h and 4-fold/48 h overload profiles, with three SOCTRA classifier operating points in each. Positive differences favor HLS-B and negative differences favor P1. Circles indicate the weights at which both policies achieve equal mean performance. The horizontal axis is restricted to $0\leq\lambda\leq0.20$ to highlight the crossings.}
+\caption{Sensitivity of the mean performance difference between WAPS and DOS to the quality weight $\lambda$, across two overload profiles and three SOCTRA classifiers. Positive values favor WAPS; circles indicate equal mean performance.}
 \label{fig:sensitivity-lambda-p1}
 \end{figure}
 
 
-\subsection{Supplementary load response and pulse operating regimes}
+
+\subsection{Performance under other workload conditions}
 \label{subsec:load-regime-results}
 
-The supplementary experiments investigate how the relative performance of the policies changes with workload intensity and duration. These analyses extend the characterization of the system beyond the two confirmatory overload profiles.
+The supplementary experiments examine how the relative performance of the policies changes under different workload conditions.
 
-Figure~\ref{fig:stationary-load-response} shows that D1 and HLS-B achieve nearly identical mean $R/N$ under moderate stationary demand, while P1 performs less favorably on this metric. As offered load approaches the estimated processing capacity, performance decreases markedly for all three policies.
-
-Near this capacity limit, HLS-B achieves the highest mean $R/N$, although its advantage over D1 is small. The difference with P1 is larger on average, but varies considerably across simulation seeds. HLS-B outperforms P1 in only 51 of the 100 paired runs, indicating that its higher average performance does not correspond to a consistent advantage across individual simulations.
+Under moderate stationary demand, CUAS and WAPS achieve nearly identical mean $R/N$, both outperforming DOS. As the arrival rate approaches the estimated processing capacity, performance decreases markedly for all three policies (Figure~\ref{fig:stationary-load-response}). WAPS achieves the highest mean $R/N$ at the highest tested load, although the differences between policies become less consistent. These results show that adaptive selection can preserve the benefits of CUAS under moderate demand while remaining competitive as the system approaches capacity.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.88\textwidth]
 {soctra_hls_new_model_stationary_load_response.pdf}
-\caption{Supplementary stationary-load response under LightGBM A+C. Panel (a) compares mean synthetic $R/N$ at the four measured stationary loads; horizontal offsets distinguish overlapping values, without interpolating intermediate loads. Panel (b) presents paired differences between HLS-B and each fixed policy, with pointwise 95\% paired confidence intervals. The highest tested load approaches the reference shared-team processing capacity. All comparisons are exploratory and unadjusted for multiplicity.}
+\caption{Performance under increasing stationary workload (LightGBM A+C). (a) Mean $R/N$ by policy; (b) paired policy differences with pointwise 95\% confidence intervals.}
 \label{fig:stationary-load-response}
 \end{figure}
 
-The transient experiments show that the preferred policy depends on both overload intensity and duration. As illustrated in Figure~\ref{fig:pulse-operating-regimes}, HLS-B more frequently achieves the highest mean $R/N$ during longer overload periods. This behavior is consistent with its workload-adaptive mechanism: longer overload periods provide more time for the estimated arrival rate to exceed the switching threshold, allowing HLS-B to activate P1. During short pulses, the overload may end before the controller switches, and D1 may perform equally well or better. However, the experiments do not isolate switching delay as the sole cause of these differences.
+Temporary overloads reveal a stronger advantage for adaptive selection. Figure~\ref{fig:pulse-operating-regimes} shows that WAPS achieves the highest mean $R/N$ in nine of the 20 tested conditions and ties with CUAS in another nine. Its advantage becomes more evident during longer overloads, while short pulses favor CUAS or produce equal mean performance between CUAS and WAPS. This pattern supports the value of adapting work selection to changing demand.
 
-Notably, P1 does not achieve the highest mean $R/N$ in any of the tested transient regimes. Nevertheless, it achieves the highest mean raw SLA in most conditions. This contrast reinforces the importance of distinguishing deadline compliance from the combined quality-and-punctuality metric.
+The contrast with deadline compliance is particularly important. DOS achieves the highest mean raw SLA in 17 of the 20 conditions, despite never leading in mean $R/N$ (Table~\ref{tab:regime-leaders}). Together, these results demonstrate that workload conditions and performance objectives jointly determine which work-selection strategy is preferable.
 
-Table~\ref{tab:regime-leaders} summarizes the policy rankings. Although several HLS-B advantages are distinguishable from both alternatives using pointwise paired confidence intervals, these supplementary comparisons are exploratory and were not adjusted for multiplicity.
+The supplementary analyses are exploratory, with pointwise confidence intervals not adjusted for multiple comparisons. Their results characterize the tested operating conditions rather than establishing universal policy boundaries.
 
 \begin{table}[ht]
-\caption{Mean policy leaders across the 20 supplementary pulse conditions. $R/N$ ties use numerical equality within $10^{-12}$. Statistical separation refers to pointwise paired intervals without multiplicity adjustment.}
+\caption{Policies achieving the highest mean $R/N$ and raw SLA across the 20 supplementary overload conditions.}
 \label{tab:regime-leaders}
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lrrrp{.19\textwidth}r}
 \toprule
-Outcome & D1 only & P1 only & HLS-B only & Ties & HLS-B separated\\
+Outcome & CUAS only & DOS only & WAPS only & Ties & WAPS separated\\
 \midrule
-Mean synthetic $R/N$ & 2 & 0 & 9 & D1 = HLS-B: 9 & 7/20\\
+Mean synthetic $R/N$ & 2 & 0 & 9 & CUAS = WAPS: 9 & 7/20\\
 Mean raw SLA & 0 & 17 & 0 & All three: 3 & --\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
 \includegraphics[width=0.96\textwidth]
 {soctra_hls_new_model_pulse_operating_regimes.pdf}
-\caption{Supplementary pulse operating-regime map under LightGBM A+C. Each tile identifies the policy with the highest mean synthetic $R/N$ (or a D1/HLS-B tie) and reports that mean. Green indicates HLS-B, blue D1, and gray a tie. Filled circles mark the seven conditions where the mean leader is separated from both alternatives by pointwise paired 95\% confidence intervals, without multiplicity adjustment. P1 does not lead mean $R/N$ in any condition but leads mean raw SLA in 17 of the 20 conditions, with three three-way SLA ties. The dashed line marks the nominal WAPS entry threshold.}
+\caption{Policy with the highest mean $R/N$ across transient workload conditions (LightGBM A+C). Markers identify pointwise statistical separation based on paired 95\% confidence intervals.}
 \label{fig:pulse-operating-regimes}
 \end{figure}
-
-The supplementary results therefore characterize how the relative advantages of the policies depend on the operating regime and the performance measure considered. They do not establish universal policy dominance or a validated switching boundary for untested conditions.
